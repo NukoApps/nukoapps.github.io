@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://nukoapps.fyi/audiosync/">
+<title data-ja="AudioSync — 動画の音ズレ補正" data-en="AudioSync — Fix Audio Delay">AudioSync — 動画の音ズレ補正</title>
+<meta name="description" data-ja="AudioSyncは、音と映像がずれた動画を直すAndroidアプリです。プレビューで確かめながら、波形のドラッグとコマ送りでぴったり合わせ、再エンコードなしで劣化なく書き出せます。" data-en="AudioSync is an Android app that fixes videos whose sound is out of sync with the picture. Check it in the preview, line it up by dragging the waveform and stepping frame by frame, and export without re-encoding." content="AudioSyncは、音と映像がずれた動画を直すAndroidアプリです。プレビューで確かめながら、波形のドラッグとコマ送りでぴったり合わせ、再エンコードなしで劣化なく書き出せます。">
+<link rel="icon" href="assets/icon.png">
+<script src="../assets/i18n.js" defer></script>
+<style>
+  :root {
+    --deep: #16122C;
+    --deep-2: #3A3160;
+    --violet: #6E5FB0;
+    --violet-soft: #DCD5F5;
+    --amber: #FFB74D;
+    --amber-soft: #FFD9A0;
+    --cream: #F6F5FA;
+    --ink: #222222;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  a { color: var(--deep-2); }
+  img { max-width: 100%; display: block; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--deep);
+    color: white;
+  }
+  header .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 20px; }
+  header .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  header nav { display: flex; align-items: center; gap: 18px; }
+  header nav a { color: white; text-decoration: none; font-size: 14px; opacity: 0.85; }
+  header nav a:hover { opacity: 1; text-decoration: underline; }
+
+  .lang-toggle { display: flex; gap: 6px; }
+  .lang-toggle button {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-toggle button.active { background: white; color: var(--deep); font-weight: bold; border-color: white; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--deep) 0%, var(--deep) 35%, var(--deep-2) 80%, var(--violet) 130%);
+    color: white;
+    padding: 64px 24px 80px;
+  }
+  .hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1 { font-size: 44px; margin: 0 0 8px; }
+  .hero .tagline { font-size: 20px; color: var(--amber-soft); margin: 0 0 20px; }
+  .hero p.desc { font-size: 16px; opacity: 0.9; max-width: 46ch; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .badge {
+    background: rgba(220,213,245,0.14);
+    border: 1px solid rgba(220,213,245,0.45);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 28px;
+    background: var(--amber);
+    color: var(--deep);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .cta[aria-disabled="true"] { cursor: default; opacity: 0.85; }
+  .hero-art { display: flex; justify-content: center; }
+  .hero-art img {
+    max-height: 540px;
+    width: auto;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  section { padding: 72px 24px; }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+  h2 { font-size: 30px; text-align: center; margin: 0 0 12px; color: var(--deep); }
+  .section-sub { text-align: center; color: #555; margin: 0 0 40px; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .feature-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--amber);
+  }
+  .feature-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--deep); }
+  .feature-card p { margin: 0; font-size: 14px; color: #555; }
+
+  .feature-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px;
+    margin-top: 48px;
+    justify-items: center;
+  }
+  .feature-shots img {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  .credit { text-align: center; font-size: 12px; color: #777; margin-top: 24px; }
+
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .example {
+    background: white;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .example b { display: block; color: var(--deep); font-size: 17px; margin-bottom: 6px; }
+  .example span { font-size: 14px; color: #555; }
+
+  .steps { max-width: 720px; margin: 0 auto; padding-left: 22px; color: #444; }
+  .steps li { margin: 8px 0; }
+
+  .pro-list { max-width: 640px; margin: 0 auto; padding-left: 22px; color: #444; }
+  .pro-list li { margin: 4px 0; }
+
+  .privacy-section { text-align: center; background: var(--cream); }
+  .privacy-note {
+    max-width: 640px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    font-size: 14px;
+    color: #444;
+    text-align: left;
+  }
+
+  .cta-section { text-align: center; background: var(--cream); }
+  .cta-section .cta { background: var(--deep-2); color: white; }
+
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.7);
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer a { color: white; }
+
+  @media (max-width: 720px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    header { flex-wrap: wrap; gap: 10px; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context" : "https://schema.org",
+  "@graph" : [
+    {
+      "@id" : "https://nukoapps.fyi/audiosync/#app",
+      "@type" : "SoftwareApplication",
+      "alternateName" : "AudioSync - Fix Audio Delay",
+      "applicationCategory" : "MultimediaApplication",
+      "description" : "AudioSyncは、音と映像がずれた動画を直すAndroidアプリです。プレビューで確かめながら、波形のドラッグとコマ送りでぴったり合わせ、再エンコードなしで劣化なく書き出せます。",
+      "image" : "https://nukoapps.fyi/audiosync/assets/icon.png",
+      "name" : "AudioSync",
+      "operatingSystem" : "Android",
+      "publisher" : {
+        "@id" : "https://nukoapps.fyi/#org",
+        "@type" : "Organization",
+        "name" : "NukoApps",
+        "url" : "https://nukoapps.fyi/"
+      },
+      "url" : "https://nukoapps.fyi/audiosync/"
+    },
+    {
+      "@id" : "https://nukoapps.fyi/audiosync/#faq",
+      "@type" : "FAQPage",
+      "mainEntity" : [
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "AudioSyncで直せます。動画を開いて音声をずらし、プレビューで確かめながら合わせたら、直した動画を書き出して保存します。外付けマイクで録った動画、画面録画、編集アプリで書き出した動画などに使えます。"
+          },
+          "name" : "Androidで、音と映像がずれた動画を直す方法はありますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "音声の波形を映像の位置に合わせて表示するので、手拍子やカチンコの音の山を、その瞬間のコマに合わせるだけです。波形は左右にドラッグでき、映像は1コマずつ送れます。"
+          },
+          "name" : "どれくらいずれているか、どうやって確かめますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "AAC音声の動画は、映像も音声も再エンコードせずにコピーして書き出すので、画質も音質も変わりません。ずらす量は音声1フレーム(約21〜23ms)単位です。Proでは音声を再エンコードして1ms単位で合わせられます。"
+          },
+          "name" : "書き出すと画質や音質は落ちますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "プレビュー・波形・コマ送り・劣化なしの書き出しは無料版で使えます。買い切りのProでは、1ms単位の調整とAAC以外の音声の動画の書き出しができ、広告も表示されなくなります。"
+          },
+          "name" : "無料で使えますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "ありません。動画の再生・波形の表示・書き出しはすべて端末の中で行い、動画をアップロードすることはありません。"
+          },
+          "name" : "動画が外部に送られることはありますか？"
+        }
+      ],
+      "url" : "https://nukoapps.fyi/audiosync/"
+    }
+  ]
+}
+</script>
+<style>
+  .faq-list { max-width: 760px; margin: 24px auto 0; text-align: left; }
+  .faq-item { border-bottom: 1px solid rgba(127,127,127,.3); }
+  .faq-item summary { cursor: pointer; font-weight: 700; padding: 16px 32px 16px 0; list-style: none; position: relative; line-height: 1.6; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; position: absolute; right: 6px; top: 13px; font-size: 22px; font-weight: 400; opacity: .6; }
+  .faq-item[open] summary::after { content: "\2212"; }
+  .faq-item p { margin: 0 0 18px; line-height: 1.8; opacity: .85; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="assets/icon.png" alt="AudioSync icon">
+    AudioSync
+  </div>
+  <nav>
+    <a href="../">NukoApps</a>
+    <a href="audiosync-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a>
+    <div class="lang-toggle">
+      <button type="button" data-lang-btn="ja">日本語</button>
+      <button type="button" data-lang-btn="en">EN</button>
+    </div>
+  </nav>
+</header>
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>AudioSync</h1>
+      <p class="tagline" data-ja="音ズレした動画を、見て・聞いて・直す" data-en="Fix videos whose sound is out of sync">音ズレした動画を、見て・聞いて・直す</p>
+      <p class="desc" data-ja="口の動きと声が合わない、手を叩いた音が遅れて聞こえる——そんな動画を、プレビューで確かめながら合わせて、直した動画を保存できます。波形をドラッグしてコマ送りで確認すれば、ぴったりの位置が見つかります。" data-en="Lips that don't match the voice, a clap you hear a moment late: line the sound up while you watch and listen, then save the fixed video. Drag the waveform and step frame by frame to find the exact spot.">
+        口の動きと声が合わない、手を叩いた音が遅れて聞こえる——そんな動画を、プレビューで確かめながら合わせて、直した動画を保存できます。波形をドラッグしてコマ送りで確認すれば、ぴったりの位置が見つかります。
+      </p>
+      <div class="badges">
+        <span class="badge" data-ja="プレビューですぐ確認" data-en="Instant preview">プレビューですぐ確認</span>
+        <span class="badge" data-ja="波形とコマ送り" data-en="Waveform and frame stepping">波形とコマ送り</span>
+        <span class="badge" data-ja="劣化なしで書き出し" data-en="Lossless export">劣化なしで書き出し</span>
+        <span class="badge" data-ja="無料で使える" data-en="Free to use">無料で使える</span>
+      </div>
+      <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+    </div>
+    <div class="hero-art">
+      <img src="assets/screenshot-main.jpg"
+           data-ja-src="assets/screenshot-main.jpg" data-en-src="assets/en/screenshot-main.jpg"
+           alt="AudioSyncのメイン画面"
+           data-ja-alt="AudioSyncのメイン画面"
+           data-en-alt="The AudioSync main screen">
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="section-inner">
+    <h2 data-ja="こんな動画に" data-en="Made for videos like these">こんな動画に</h2>
+    <p class="section-sub" data-ja="録り方や編集の都合で、音だけが少しずれてしまった動画を直します。" data-en="For videos where the sound slipped a little, from how they were recorded or edited.">録り方や編集の都合で、音だけが少しずれてしまった動画を直します。</p>
+    <div class="examples">
+      <div class="example">
+        <b data-ja="外付けマイクで録った動画" data-en="Recorded with an external mic">外付けマイクで録った動画</b>
+        <span data-ja="ワイヤレスマイクやBluetoothマイクの遅れで、声が口の動きより遅れて聞こえる。" data-en="A wireless or Bluetooth mic delays the voice behind the lips.">ワイヤレスマイクやBluetoothマイクの遅れで、声が口の動きより遅れて聞こえる。</span>
+      </div>
+      <div class="example">
+        <b data-ja="画面録画・ゲーム録画" data-en="Screen and game recordings">画面録画・ゲーム録画</b>
+        <span data-ja="ボタンを押した音や効果音が、画面の動きとずれてしまった。" data-en="Button sounds and effects land off the action on screen.">ボタンを押した音や効果音が、画面の動きとずれてしまった。</span>
+      </div>
+      <div class="example">
+        <b data-ja="編集アプリで書き出した動画" data-en="Exports from editing apps">編集アプリで書き出した動画</b>
+        <span data-ja="書き出し直後は合っていたのに、別のアプリで開くと音が早い・遅い。" data-en="It looked right in the editor, but the sound is early or late elsewhere.">書き出し直後は合っていたのに、別のアプリで開くと音が早い・遅い。</span>
+      </div>
+      <div class="example">
+        <b data-ja="ライブや演奏の動画" data-en="Live shows and performances">ライブや演奏の動画</b>
+        <span data-ja="遠くから撮って音が遅れて届いた演奏も、手元の動きに合わせられる。" data-en="Filmed from afar, the music arrives late; line it up with the hands.">遠くから撮って音が遅れて届いた演奏も、手元の動きに合わせられる。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="主な機能" data-en="Key features">主な機能</h2>
+    <p class="section-sub" data-ja="見て、聞いて、波形で確かめて、劣化なしで保存。" data-en="Watch, listen, check the waveform, and save without loss.">見て、聞いて、波形で確かめて、劣化なしで保存。</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3 data-ja="プレビューにすぐ反映" data-en="Live preview">プレビューにすぐ反映</h3>
+        <p data-ja="ずらした結果を再生しながら確かめられます。±10ms・±100msのボタンとスライダーで、最大±5秒まで。「3秒戻る」で同じ場面をすぐ聞き直せます。" data-en="Hear the result while it plays. ±10 ms and ±100 ms buttons and a slider, up to ±5 seconds. &quot;Back 3 s&quot; replays the same moment.">ずらした結果を再生しながら確かめられます。±10ms・±100msのボタンとスライダーで、最大±5秒まで。「3秒戻る」で同じ場面をすぐ聞き直せます。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="波形をドラッグして合わせる" data-en="Drag the waveform">波形をドラッグして合わせる</h3>
+        <p data-ja="音声の波形を映像の位置に合わせて表示。手拍子やカチンコの音の山を、そのコマの中央線に合わせるだけ。表示幅は1・3・10秒。" data-en="The audio waveform is drawn against the video position. Put the peak of a clap or clapperboard on that frame's centre line. Width of 1, 3 or 10 seconds.">音声の波形を映像の位置に合わせて表示。手拍子やカチンコの音の山を、そのコマの中央線に合わせるだけ。表示幅は1・3・10秒。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="1コマずつ確認" data-en="Frame by frame">1コマずつ確認</h3>
+        <p data-ja="前後に1コマずつ送れるボタンと、動画全体のバー。長い動画でも、今どこを見ているかが一目でわかります。" data-en="Step one frame back or forward, with a bar for the whole video, so you always know where you are, even in long videos.">前後に1コマずつ送れるボタンと、動画全体のバー。長い動画でも、今どこを見ているかが一目でわかります。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="劣化なしで書き出し" data-en="Lossless export">劣化なしで書き出し</h3>
+        <p data-ja="映像も音声も再エンコードせずにコピー。12分の動画でも10秒ほどで書き出せます。撮影時の向きや位置情報もそのまま。" data-en="Video and audio are copied, not re-encoded. A 12-minute video exports in about 10 seconds, with orientation and location kept.">映像も音声も再エンコードせずにコピー。12分の動画でも10秒ほどで書き出せます。撮影時の向きや位置情報もそのまま。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="ギャラリーから共有で開く" data-en="Open from your gallery">ギャラリーから共有で開く</h3>
+        <p data-ja="ギャラリーやファイルアプリの「共有」からAudioSyncを選ぶだけ。直した動画は Movies/AudioSync に保存されます。" data-en="Pick AudioSync in your gallery's share menu. Fixed videos are saved to Movies/AudioSync.">ギャラリーやファイルアプリの「共有」からAudioSyncを選ぶだけ。直した動画は Movies/AudioSync に保存されます。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="9か国語に対応" data-en="9 languages">9か国語に対応</h3>
+        <p data-ja="日本語・English・Español・Français・ภาษาไทย・Tiếng Việt・简体中文・繁體中文・한국어。" data-en="English, 日本語, Español, Français, ภาษาไทย, Tiếng Việt, 简体中文, 繁體中文 and 한국어.">日本語・English・Español・Français・ภาษาไทย・Tiếng Việt・简体中文・繁體中文・한국어。</p>
+      </div>
+    </div>
+    <div class="feature-shots">
+      <img src="assets/feature-1-main.jpg" loading="lazy" data-ja-src="assets/feature-1-main.jpg" data-en-src="assets/en/feature-1-main.jpg"
+           alt="音ズレした動画を見て・聞いて・直す" data-ja-alt="音ズレした動画を見て・聞いて・直す" data-en-alt="Fix videos whose sound is out of sync">
+      <img src="assets/feature-2-waveform.jpg" loading="lazy" data-ja-src="assets/feature-2-waveform.jpg" data-en-src="assets/en/feature-2-waveform.jpg"
+           alt="波形をドラッグして音の山を映像に合わせる" data-ja-alt="波形をドラッグして音の山を映像に合わせる" data-en-alt="Drag the waveform to line the sound up with the picture">
+      <img src="assets/feature-3-frame.jpg" loading="lazy" data-ja-src="assets/feature-3-frame.jpg" data-en-src="assets/en/feature-3-frame.jpg"
+           alt="1コマずつ送ってぴったりの位置を探す" data-ja-alt="1コマずつ送ってぴったりの位置を探す" data-en-alt="Step frame by frame to find the exact spot">
+      <img src="assets/feature-4-export.jpg" loading="lazy" data-ja-src="assets/feature-4-export.jpg" data-en-src="assets/en/feature-4-export.jpg"
+           alt="再エンコードなしで書き出し" data-ja-alt="再エンコードなしで書き出し" data-en-alt="Export without re-encoding">
+      <img src="assets/feature-5-precise.jpg" loading="lazy" data-ja-src="assets/feature-5-precise.jpg" data-en-src="assets/en/feature-5-precise.jpg"
+           alt="1ms単位の微調整(Pro)" data-ja-alt="1ms単位の微調整(Pro)" data-en-alt="1 ms precision (Pro)">
+    </div>
+    <p class="credit" data-ja="画面内の映像: Tears of Steel (CC) Blender Foundation | mango.blender.org" data-en="Footage in the screenshots: Tears of Steel (CC) Blender Foundation | mango.blender.org">画面内の映像: Tears of Steel (CC) Blender Foundation | mango.blender.org</p>
+  </div>
+</section>
+
+<section>
+  <div class="section-inner">
+    <h2 data-ja="使い方" data-en="How it works">使い方</h2>
+    <p class="section-sub" data-ja="合わせて、確かめて、保存するだけ。" data-en="Line it up, check it, save it.">合わせて、確かめて、保存するだけ。</p>
+    <ol class="steps">
+      <li data-ja="動画を選ぶか、ギャラリーから AudioSync に共有して開きます。" data-en="Choose a video, or share one to AudioSync from your gallery.">動画を選ぶか、ギャラリーから AudioSync に共有して開きます。</li>
+      <li data-ja="手拍子など音がはっきりした場面で、波形の山がそのコマの中央線に来るようにドラッグします(ボタンやスライダーでもOK)。" data-en="At a moment with a clear sound, such as a clap, drag the waveform until its peak sits on that frame's centre line (or use the buttons and slider).">手拍子など音がはっきりした場面で、波形の山がそのコマの中央線に来るようにドラッグします(ボタンやスライダーでもOK)。</li>
+      <li data-ja="再生して合っているか確かめたら、「書き出す」を押して保存します。" data-en="Play it to check, then tap Export to save the fixed copy.">再生して合っているか確かめたら、「書き出す」を押して保存します。</li>
+    </ol>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="Pro版(買い切り)" data-en="Pro (one-time purchase)">Pro版(買い切り)</h2>
+    <p class="section-sub" data-ja="プレビュー・波形・コマ送り・劣化なしの書き出しは無料版で使えます。" data-en="Preview, waveform, frame stepping and lossless export all work in the free version.">プレビュー・波形・コマ送り・劣化なしの書き出しは無料版で使えます。</p>
+    <ul class="pro-list">
+      <li data-ja="1ms単位で合わせる(音声を再エンコード。無料版は音声1フレーム=約21〜23ms単位)" data-en="1 ms steps (audio re-encoded; the free version shifts in audio frames of about 21–23 ms)">1ms単位で合わせる(音声を再エンコード。無料版は音声1フレーム=約21〜23ms単位)</li>
+      <li data-ja="AAC以外の音声の動画も書き出せる" data-en="Export videos whose audio is not AAC">AAC以外の音声の動画も書き出せる</li>
+      <li data-ja="広告なし" data-en="No ads">広告なし</li>
+    </ul>
+  </div>
+</section>
+
+<section class="privacy-section">
+  <div class="section-inner">
+    <h2 data-ja="プライバシーについて" data-en="Privacy">プライバシーについて</h2>
+    <p class="section-sub" data-ja="動画は、あなたのスマホの外に出ません。" data-en="Your videos never leave your phone.">動画は、あなたのスマホの外に出ません。</p>
+    <div class="privacy-note" data-ja="動画の再生・波形の表示・書き出しはすべて端末の中で行われ、動画が開発者に送られることはありません。読み取るのは、あなたが選んだ動画・共有した動画だけです。無料版には画面下部に小さな広告(Google AdMob)が表示されます。買い切りのProにアップグレードすると広告は表示されなくなります。" data-en="Playing, drawing the waveform and exporting all happen on the device; no video is ever sent to the developer. The app reads only the videos you choose or share with it. The free version shows a small ad (Google AdMob) at the bottom of the screen; upgrading to the one-time Pro purchase removes it.">
+      動画の再生・波形の表示・書き出しはすべて端末の中で行われ、動画が開発者に送られることはありません。読み取るのは、あなたが選んだ動画・共有した動画だけです。
+      無料版には画面下部に小さな広告(Google AdMob)が表示されます。買い切りのProにアップグレードすると広告は表示されなくなります。
+    </div>
+  </div>
+</section>
+
+<section class="faq-section" id="faq" style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="よくある質問" data-en="FAQ">よくある質問</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary data-ja="Androidで、音と映像がずれた動画を直す方法はありますか？" data-en="How can I fix a video with out-of-sync audio on Android?">Androidで、音と映像がずれた動画を直す方法はありますか？</summary>
+        <p data-ja="AudioSyncで直せます。動画を開いて音声をずらし、プレビューで確かめながら合わせたら、直した動画を書き出して保存します。外付けマイクで録った動画、画面録画、編集アプリで書き出した動画などに使えます。" data-en="AudioSync does it. Open the video, shift the audio while checking it in the preview, then export and save the fixed video. It works for videos recorded with an external mic, screen recordings, exports from editing apps and more.">AudioSyncで直せます。動画を開いて音声をずらし、プレビューで確かめながら合わせたら、直した動画を書き出して保存します。外付けマイクで録った動画、画面録画、編集アプリで書き出した動画などに使えます。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="どれくらいずれているか、どうやって確かめますか？" data-en="How do I find out how far off it is?">どれくらいずれているか、どうやって確かめますか？</summary>
+        <p data-ja="音声の波形を映像の位置に合わせて表示するので、手拍子やカチンコの音の山を、その瞬間のコマに合わせるだけです。波形は左右にドラッグでき、映像は1コマずつ送れます。" data-en="The audio waveform is drawn against the video position, so you put the peak of a clap or clapperboard on the frame where it happens. Drag the waveform sideways and step the video one frame at a time.">音声の波形を映像の位置に合わせて表示するので、手拍子やカチンコの音の山を、その瞬間のコマに合わせるだけです。波形は左右にドラッグでき、映像は1コマずつ送れます。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="書き出すと画質や音質は落ちますか？" data-en="Does exporting lower the quality?">書き出すと画質や音質は落ちますか？</summary>
+        <p data-ja="AAC音声の動画は、映像も音声も再エンコードせずにコピーして書き出すので、画質も音質も変わりません。ずらす量は音声1フレーム(約21〜23ms)単位です。Proでは音声を再エンコードして1ms単位で合わせられます。" data-en="For videos with AAC audio, both video and audio are copied without re-encoding, so nothing changes in quality. The shift is in audio frames of about 21–23 ms. Pro re-encodes the audio to allow 1 ms steps.">AAC音声の動画は、映像も音声も再エンコードせずにコピーして書き出すので、画質も音質も変わりません。ずらす量は音声1フレーム(約21〜23ms)単位です。Proでは音声を再エンコードして1ms単位で合わせられます。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="無料で使えますか？" data-en="Is it free?">無料で使えますか？</summary>
+        <p data-ja="プレビュー・波形・コマ送り・劣化なしの書き出しは無料版で使えます。買い切りのProでは、1ms単位の調整とAAC以外の音声の動画の書き出しができ、広告も表示されなくなります。" data-en="Preview, waveform, frame stepping and lossless export work in the free version. The one-time Pro purchase adds 1 ms steps and export of videos with non-AAC audio, and removes ads.">プレビュー・波形・コマ送り・劣化なしの書き出しは無料版で使えます。買い切りのProでは、1ms単位の調整とAAC以外の音声の動画の書き出しができ、広告も表示されなくなります。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="動画が外部に送られることはありますか？" data-en="Are my videos ever sent anywhere?">動画が外部に送られることはありますか？</summary>
+        <p data-ja="ありません。動画の再生・波形の表示・書き出しはすべて端末の中で行い、動画をアップロードすることはありません。" data-en="No. Playback, the waveform and export all happen on the device, and videos are never uploaded.">ありません。動画の再生・波形の表示・書き出しはすべて端末の中で行い、動画をアップロードすることはありません。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="section-inner">
+    <h2 data-ja="もうすぐ公開" data-en="Coming soon">もうすぐ公開</h2>
+    <p class="section-sub" data-ja="ずれた動画を、撮り直さずに直す。" data-en="Fix the sync instead of reshooting.">ずれた動画を、撮り直さずに直す。</p>
+    <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+  </div>
+</section>
+
+<footer>
+  <p>AudioSync</p>
+  <p>
+    <a href="audiosync-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a> ·
+    <a href="mailto:contact@nukoapps.fyi" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a> ·
+    <a href="../">NukoApps</a>
+  </p>
+</footer>
+</body>
+</html>
