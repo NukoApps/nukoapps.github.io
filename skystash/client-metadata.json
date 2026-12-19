@@ -1,0 +1,13 @@
+{
+  "client_id": "https://nukoapps.fyi/skystash/client-metadata.json",
+  "client_name": "Skystash",
+  "client_uri": "https://nukoapps.fyi/skystash/",
+  "policy_uri": "https://nukoapps.fyi/skystash/skystash-privacy.html",
+  "application_type": "native",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "redirect_uris": ["fyi.nukoapps:/skystash/callback"],
+  "scope": "atproto transition:generic",
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}
