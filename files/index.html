@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://nukoapps.fyi/files/">
+<title data-ja="NukoFiles — スマホとNASのファイルマネージャー" data-en="NukoFiles — File Manager for Phone &amp; NAS">NukoFiles — スマホとNASのファイルマネージャー</title>
+<meta name="description" data-ja="NukoFilesは、スマホの中のファイルと自宅のNAS(SMB・SFTP・FTP・WebDAV)をひとつの画面で扱えるAndroidのファイルマネージャーです。スワイプで切り替えるウィンドウでフォルダ間のコピーも簡単。容量の解析、写真・動画・テキスト・PDFのビューアも内蔵。" data-en="NukoFiles is an Android file manager for the files on your phone and on your home NAS (SMB, SFTP, FTP, WebDAV) in one place. Swipe between windows to copy across folders, analyse what fills your storage, and view photos, videos, text and PDFs." content="NukoFilesは、スマホの中のファイルと自宅のNAS(SMB・SFTP・FTP・WebDAV)をひとつの画面で扱えるAndroidのファイルマネージャーです。スワイプで切り替えるウィンドウでフォルダ間のコピーも簡単。容量の解析、写真・動画・テキスト・PDFのビューアも内蔵。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script src="../assets/i18n.js" defer></script>
+<style>
+  :root {
+    --deep: #12306B;
+    --deep-2: #1B4FA8;
+    --teal: #2F6FDE;
+    --teal-soft: #DCE6FF;
+    --amber: #F2B866;
+    --cream: #F5F7FC;
+    --ink: #222222;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  a { color: var(--deep-2); }
+  img { max-width: 100%; display: block; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--deep);
+    color: white;
+  }
+  header .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 20px; }
+  header .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  header nav { display: flex; align-items: center; gap: 18px; }
+  header nav a { color: white; text-decoration: none; font-size: 14px; opacity: 0.85; }
+  header nav a:hover { opacity: 1; text-decoration: underline; }
+
+  .lang-toggle { display: flex; gap: 6px; }
+  .lang-toggle button {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-toggle button.active { background: white; color: var(--deep); font-weight: bold; border-color: white; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--deep) 0%, var(--deep) 35%, var(--deep-2) 80%, var(--teal) 130%);
+    color: white;
+    padding: 64px 24px 80px;
+  }
+  .hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1 { font-size: 44px; margin: 0 0 8px; }
+  .hero .tagline { font-size: 20px; color: var(--teal-soft); margin: 0 0 20px; }
+  .hero p.desc { font-size: 16px; opacity: 0.9; max-width: 46ch; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .badge {
+    background: rgba(220,230,255,0.14);
+    border: 1px solid rgba(220,230,255,0.45);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 28px;
+    background: var(--teal-soft);
+    color: var(--deep);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .cta[aria-disabled="true"] { cursor: default; opacity: 0.85; }
+  .hero-art { display: flex; justify-content: center; }
+  .hero-art img {
+    max-height: 540px;
+    width: auto;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  section { padding: 72px 24px; }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+  h2 { font-size: 30px; text-align: center; margin: 0 0 12px; color: var(--deep); }
+  .section-sub { text-align: center; color: #555; margin: 0 0 40px; }
+
+  .screens {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    justify-content: center;
+    scroll-snap-type: x mandatory;
+  }
+  .screens img {
+    scroll-snap-align: start;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    height: 440px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .feature-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--teal);
+  }
+  .feature-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--deep); }
+  .feature-card p { margin: 0; font-size: 14px; color: #555; }
+
+  .feature-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px;
+    margin-top: 48px;
+    justify-items: center;
+  }
+  .feature-shots img {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .example {
+    background: white;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .example b { display: block; color: var(--deep); font-size: 17px; margin-bottom: 6px; }
+  .example code { background: #EEF2FB; padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+  .example span { font-size: 14px; color: #555; }
+
+  .pro-list { max-width: 640px; margin: 0 auto; padding-left: 22px; color: #444; }
+  .pro-list li { margin: 4px 0; }
+
+  .privacy-section { text-align: center; background: var(--cream); }
+  .privacy-note {
+    max-width: 640px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    font-size: 14px;
+    color: #444;
+    text-align: left;
+  }
+  .privacy-note + .privacy-note { margin-top: 16px; }
+
+  .cta-section { text-align: center; background: var(--cream); }
+  .cta-section .cta { background: var(--deep-2); color: white; }
+
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.7);
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer a { color: white; }
+
+  @media (max-width: 720px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    header { flex-wrap: wrap; gap: 10px; }
+    .screens { justify-content: flex-start; }
+    .screens img { height: 380px; }
+  }
+  .hero-art img.app-icon { max-height: none; width: 260px; height: 260px; border-radius: 56px; }
+  .feature-card { border-top-color: var(--teal); }
+  .feature-card.amber { border-top-color: var(--amber); }
+</style>
+<style>
+  .faq-list { max-width: 760px; margin: 24px auto 0; text-align: left; }
+  .faq-item { border-bottom: 1px solid rgba(127,127,127,.3); }
+  .faq-item summary { cursor: pointer; font-weight: 700; padding: 16px 32px 16px 0; list-style: none; position: relative; line-height: 1.6; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; position: absolute; right: 6px; top: 13px; font-size: 22px; font-weight: 400; opacity: .6; }
+  .faq-item[open] summary::after { content: "\2212"; }
+  .faq-item p { margin: 0 0 18px; line-height: 1.8; opacity: .85; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="assets/icon.svg" alt="NukoFiles icon">
+    NukoFiles
+  </div>
+  <nav>
+    <a href="../">NukoApps</a>
+    <a href="files-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a>
+    <div class="lang-toggle">
+      <button type="button" data-lang-btn="ja">日本語</button>
+      <button type="button" data-lang-btn="en">EN</button>
+    </div>
+  </nav>
+</header>
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>NukoFiles</h1>
+      <p class="tagline" data-ja="スマホとNASのファイルを、ひとつの画面で" data-en="Your phone's files and your NAS, in one place">スマホとNASのファイルを、ひとつの画面で</p>
+      <p class="desc" data-ja="スマホの中のフォルダも、自宅のNASも、同じ操作で開いてコピー・移動。いくつものフォルダをウィンドウとして開いておき、横にスワイプして行き来できます。ファイルが多いフォルダもさくさく開き、何が容量を食っているかもすぐにわかります。" data-en="Open the folders on your phone and on your home NAS the same way, and copy or move between them. Keep several folders open as windows and swipe sideways to switch. Folders with thousands of files open quickly, and you can see at a glance what is filling your storage.">
+        スマホの中のフォルダも、自宅のNASも、同じ操作で開いてコピー・移動。いくつものフォルダをウィンドウとして開いておき、横にスワイプして行き来できます。ファイルが多いフォルダもさくさく開き、何が容量を食っているかもすぐにわかります。
+      </p>
+      <div class="badges">
+        <span class="badge" data-ja="スワイプで切り替えるウィンドウ" data-en="Swipeable windows">スワイプで切り替えるウィンドウ</span>
+        <span class="badge" data-ja="SMB・SFTP・FTP・WebDAV" data-en="SMB, SFTP, FTP, WebDAV">SMB・SFTP・FTP・WebDAV</span>
+        <span class="badge" data-ja="容量の解析" data-en="Storage analysis">容量の解析</span>
+        <span class="badge" data-ja="機能はすべて無料" data-en="Every feature free">機能はすべて無料</span>
+      </div>
+      <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+    </div>
+    <div class="hero-art">
+      <img class="app-icon" src="assets/icon.svg" alt="NukoFilesのアイコン" data-ja-alt="NukoFilesのアイコン" data-en-alt="The NukoFiles icon">
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="section-inner">
+    <h2 data-ja="こんなふうに使えます" data-en="What you can do">こんなふうに使えます</h2>
+    <p class="section-sub" data-ja="スマホの中とNASの間を、いつもの指の動きで。" data-en="Between your phone and your NAS, with the gestures you already know.">スマホの中とNASの間を、いつもの指の動きで。</p>
+    <div class="examples">
+      <div class="example">
+        <b data-ja="写真をNASへ移す" data-en="Move photos to your NAS">写真をNASへ移す</b>
+        <span data-ja-html="左のウィンドウで <code>DCIM/Camera</code>、右のウィンドウで NAS の <code>photos/2026</code> を開き、選んで「移動」。大きな転送はアプリを閉じても最後まで続きます。" data-en-html="Open <code>DCIM/Camera</code> in one window and <code>photos/2026</code> on the NAS in the next, select, and move. Large transfers keep going after you leave the app.">左のウィンドウで <code>DCIM/Camera</code>、右のウィンドウで NAS の <code>photos/2026</code> を開き、選んで「移動」。大きな転送はアプリを閉じても最後まで続きます。</span>
+      </div>
+      <div class="example">
+        <b data-ja="まとめて範囲選択" data-en="Select a range in one drag">まとめて範囲選択</b>
+        <span data-ja="長押しして指を滑らせるだけで、何十個ものファイルを一気に選択。端まで行けば自動でスクロールします。" data-en="Long-press and slide your finger to select dozens of files at once. Reach the edge and the list scrolls for you.">長押しして指を滑らせるだけで、何十個ものファイルを一気に選択。端まで行けば自動でスクロールします。</span>
+      </div>
+      <div class="example">
+        <b data-ja="容量を食っているものを探す" data-en="Find what fills your storage">容量を食っているものを探す</b>
+        <span data-ja="大きなファイル・重複したファイル・最近増えたファイル・不要ファイルを一覧に。結果はしばらく覚えているので、次に開いたときもすぐ見られます。" data-en="Large files, duplicates, recent files and junk, listed for you. The result is remembered for a while, so it's there the next time you look.">大きなファイル・重複したファイル・最近増えたファイル・不要ファイルを一覧に。結果はしばらく覚えているので、次に開いたときもすぐ見られます。</span>
+      </div>
+      <div class="example">
+        <b data-ja="ZIPの文字化けなし" data-en="ZIPs without garbled names">ZIPの文字化けなし</b>
+        <span data-ja="Windowsで作った日本語名(Shift_JIS)のZIPも、正しい名前で展開。圧縮もアプリの中でできます。" data-en="ZIPs made on Japanese Windows (Shift_JIS names) extract with the right names. You can create ZIPs in the app too.">Windowsで作った日本語名(Shift_JIS)のZIPも、正しい名前で展開。圧縮もアプリの中でできます。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="主な機能" data-en="Key features">主な機能</h2>
+    <p class="section-sub" data-ja="ファイル管理に必要なものを、ひととおり。" data-en="Everything a file manager needs.">ファイル管理に必要なものを、ひととおり。</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3 data-ja="スワイプで切り替えるウィンドウ" data-en="Swipeable windows">スワイプで切り替えるウィンドウ</h3>
+        <p data-ja="いくつものフォルダを開いたままにして、横スワイプやタブで行き来。ウィンドウ間でコピー・移動できます。開いていたウィンドウは次回も復元。" data-en="Keep several folders open and switch with a swipe or a tab. Copy and move between windows. Your windows are restored next time.">いくつものフォルダを開いたままにして、横スワイプやタブで行き来。ウィンドウ間でコピー・移動できます。開いていたウィンドウは次回も復元。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="NAS・サーバーに接続" data-en="Your NAS and servers">NAS・サーバーに接続</h3>
+        <p data-ja="SMB(Windows共有・NAS)、SFTP、FTP、WebDAVに対応。パスワードは端末内で暗号化して保存します。" data-en="SMB (Windows shares and NAS), SFTP, FTP and WebDAV. Passwords are encrypted and kept on the device.">SMB(Windows共有・NAS)、SFTP、FTP、WebDAVに対応。パスワードは端末内で暗号化して保存します。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="大きなフォルダもさくさく" data-en="Fast with big folders">大きなフォルダもさくさく</h3>
+        <p data-ja="数千ファイルのフォルダも素早く一覧。一度開いたフォルダはすぐに表示されます(キャッシュは上限つき)。" data-en="Folders with thousands of files list quickly, and ones you've opened before appear instantly (with a size-limited cache).">数千ファイルのフォルダも素早く一覧。一度開いたフォルダはすぐに表示されます(キャッシュは上限つき)。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="写真・動画ビューア" data-en="Photo and video viewer">写真・動画ビューア</h3>
+        <p data-ja="写真は拡大したまま次の写真へスワイプ。動画はスワイプでシーク・音量・明るさ、A-Bリピート、続きから再生に対応。" data-en="Swipe to the next photo even while zoomed in. Videos support swipe to seek, volume and brightness, A-B repeat, and resume where you left off.">写真は拡大したまま次の写真へスワイプ。動画はスワイプでシーク・音量・明るさ、A-Bリピート、続きから再生に対応。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="テキスト・PDFもその場で" data-en="Text and PDF right there">テキスト・PDFもその場で</h3>
+        <p data-ja="テキストは文字コードを自動判別(Shift_JISも)。PDFもアプリの中で開けます。" data-en="Text files open with their encoding detected (Shift_JIS too), and PDFs open in the app.">テキストは文字コードを自動判別(Shift_JISも)。PDFもアプリの中で開けます。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="Android/dataもあきらめない" data-en="Android/data, too">Android/dataもあきらめない</h3>
+        <p data-ja="Androidの制限で読めないフォルダは、ボタンひとつでシステムのファイルアプリに切り替えて開けます。" data-en="Folders Android won't let apps read open in the system Files app with one tap.">Androidの制限で読めないフォルダは、ボタンひとつでシステムのファイルアプリに切り替えて開けます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="Pro版(買い切り)" data-en="Pro (one-time purchase)">Pro版(買い切り)</h2>
+    <p class="section-sub" data-ja="機能はすべて無料版でも使えます。広告をなくしたい方にProを用意しています。" data-en="Every feature works in the free version. Pro is there if you'd rather have no ads.">機能はすべて無料版でも使えます。広告をなくしたい方にProを用意しています。</p>
+    <ul class="pro-list">
+      <li data-ja="広告なし" data-en="No ads">広告なし</li>
+      <li data-ja="サブスクではなく買い切り" data-en="One-time purchase, not a subscription">サブスクではなく買い切り</li>
+    </ul>
+  </div>
+</section>
+
+<section class="privacy-section">
+  <div class="section-inner">
+    <h2 data-ja="プライバシーについて" data-en="Privacy">プライバシーについて</h2>
+    <p class="section-sub" data-ja="ファイルは、あなたのスマホとあなたのサーバーの間だけ。" data-en="Your files only go between your phone and your own servers.">ファイルは、あなたのスマホとあなたのサーバーの間だけ。</p>
+    <div class="privacy-note" data-ja="ファイルの閲覧・コピー・移動・圧縮・容量の解析はすべて端末の中で行われ、ファイルやファイル名が開発者に送られることはありません。NASとの転送は、端末とあなたが登録したサーバーの間で直接行われます。無料版には画面下部に小さな広告(Google AdMob)が表示されます。買い切りのProにアップグレードすると広告は表示されなくなります。" data-en="Browsing, copying, moving, compressing and storage analysis all happen on the device; no file or file name is ever sent to the developer. Transfers go directly between your phone and the servers you add. The free version shows a small ad (Google AdMob) at the bottom of the screen; upgrading to the one-time Pro purchase removes it.">
+      ファイルの閲覧・コピー・移動・圧縮・容量の解析はすべて端末の中で行われ、ファイルやファイル名が開発者に送られることはありません。NASとの転送は、端末とあなたが登録したサーバーの間で直接行われます。
+      無料版には画面下部に小さな広告(Google AdMob)が表示されます。買い切りのProにアップグレードすると広告は表示されなくなります。
+    </div>
+    <div class="privacy-note" data-ja="ファイルマネージャーとしてスマホの中のファイルを扱うため、Androidの「全ファイルへのアクセス」の許可が必要です。この許可は、あなたが開いたフォルダや実行した操作のためだけに使われます。" data-en="To work as a file manager, NukoFiles needs Android's &quot;All files access&quot; permission. It is used only for the folders you open and the actions you take.">
+      ファイルマネージャーとしてスマホの中のファイルを扱うため、Androidの「全ファイルへのアクセス」の許可が必要です。この許可は、あなたが開いたフォルダや実行した操作のためだけに使われます。
+    </div>
+  </div>
+</section>
+
+<section class="faq-section" id="faq">
+  <div class="section-inner">
+    <h2 data-ja="よくある質問" data-en="FAQ">よくある質問</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary data-ja="スマホから自宅のNASのファイルを見たり、コピーしたりできますか？" data-en="Can I browse and copy files on my home NAS from my phone?">スマホから自宅のNASのファイルを見たり、コピーしたりできますか？</summary>
+        <p data-ja="できます。NukoFilesはSMB(Windows共有・NAS)、SFTP、FTP、WebDAVに対応しています。スマホのフォルダとNASのフォルダを別々のウィンドウで開けば、その間でコピー・移動できます。" data-en="Yes. NukoFiles supports SMB (Windows shares and NAS), SFTP, FTP and WebDAV. Open a phone folder and a NAS folder in separate windows and copy or move between them.">できます。NukoFilesはSMB(Windows共有・NAS)、SFTP、FTP、WebDAVに対応しています。スマホのフォルダとNASのフォルダを別々のウィンドウで開けば、その間でコピー・移動できます。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="スマホの容量を何が使っているか調べられますか？" data-en="Can I find out what is using my phone's storage?">スマホの容量を何が使っているか調べられますか？</summary>
+        <p data-ja="ホーム画面の「解析」で、大きなファイル・重複したファイル・最近増えたファイル・不要ファイルを一覧にできます。結果はしばらく保存されるので、アプリを閉じても消えません。" data-en="Yes. Analysis on the Home screen lists large files, duplicates, recently added files and junk. The result is saved for a while, so closing the app doesn't lose it.">ホーム画面の「解析」で、大きなファイル・重複したファイル・最近増えたファイル・不要ファイルを一覧にできます。結果はしばらく保存されるので、アプリを閉じても消えません。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="Android/dataフォルダは開けますか？" data-en="Can it open the Android/data folder?">Android/dataフォルダは開けますか？</summary>
+        <p data-ja="Androidの制限で、Android/dataなど一部のフォルダはどのアプリからも読めません。NukoFilesではそうしたフォルダで「システムのファイルアプリで開く」ボタンを表示し、ワンタップで開けるようにしています。" data-en="Android doesn't let apps read some folders, such as Android/data. For those, NukoFiles shows an &quot;Open in system Files&quot; button that opens them in one tap.">Androidの制限で、Android/dataなど一部のフォルダはどのアプリからも読めません。NukoFilesではそうしたフォルダで「システムのファイルアプリで開く」ボタンを表示し、ワンタップで開けるようにしています。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="無料で使えますか？" data-en="Is it free?">無料で使えますか？</summary>
+        <p data-ja="機能はすべて無料版で使えます。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。" data-en="Every feature works in the free version, which shows a small ad at the bottom of the screen. The one-time Pro purchase removes it.">機能はすべて無料版で使えます。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="ファイルが外部に送られることはありますか？" data-en="Are my files ever sent anywhere?">ファイルが外部に送られることはありますか？</summary>
+        <p data-ja="ありません。ファイルはスマホの中と、あなたが登録したNAS・サーバーとの間でだけやり取りされ、開発者に送られることはありません。" data-en="No. Files only move within your phone and between your phone and the NAS or servers you add. Nothing is sent to the developer.">ありません。ファイルはスマホの中と、あなたが登録したNAS・サーバーとの間でだけやり取りされ、開発者に送られることはありません。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="もうすぐ公開" data-en="Coming soon">もうすぐ公開</h2>
+    <p class="section-sub" data-ja="スマホとNASのファイルを、もっと気軽に。" data-en="Your phone's files and your NAS, made easy.">スマホとNASのファイルを、もっと気軽に。</p>
+    <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+  </div>
+</section>
+
+<footer>
+  <p>NukoFiles</p>
+  <p>
+    <a href="files-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a> ·
+    <a href="mailto:contact@nukoapps.fyi" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a> ·
+    <a href="../">NukoApps</a>
+  </p>
+</footer>
+</body>
+</html>
