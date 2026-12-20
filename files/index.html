@@ -210,6 +210,68 @@
   .faq-item[open] summary::after { content: "\2212"; }
   .faq-item p { margin: 0 0 18px; line-height: 1.8; opacity: .85; }
 </style>
+<script type="application/ld+json">
+{
+  "@context" : "https://schema.org",
+  "@graph" : [
+    {
+      "@id" : "https://nukoapps.fyi/files/#app",
+      "@type" : "SoftwareApplication",
+      "applicationCategory" : "UtilitiesApplication",
+      "description" : "NukoFilesは、スマホの中のファイルと自宅のNAS(SMB・SFTP・FTP・WebDAV)をひとつの画面で扱えるAndroidのファイルマネージャーです。スワイプで切り替えるウィンドウでフォルダ間のコピー・移動ができ、容量の解析、写真・動画・テキスト・PDFのビューアも内蔵。Google Playで近日公開。",
+      "image" : "https://nukoapps.fyi/files/assets/icon.png",
+      "isAccessibleForFree" : true,
+      "name" : "NukoFiles",
+      "offers" : {
+        "@type" : "Offer",
+        "description" : "無料(機能はすべて無料版でも使える)。Proは広告を非表示にする買い切りのアプリ内購入。",
+        "price" : "0",
+        "priceCurrency" : "USD"
+      },
+      "operatingSystem" : "Android",
+      "publisher" : {
+        "@id" : "https://nukoapps.fyi/#org",
+        "@type" : "Organization",
+        "name" : "NukoApps",
+        "url" : "https://nukoapps.fyi/"
+      },
+      "url" : "https://nukoapps.fyi/files/"
+    },
+    {
+      "@id" : "https://nukoapps.fyi/files/#faq",
+      "@type" : "FAQPage",
+      "mainEntity" : [
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : { "@type" : "Answer", "text" : "できます。NukoFilesはSMB(Windows共有・NAS)、SFTP、FTP、WebDAVに対応しています。スマホのフォルダとNASのフォルダを別々のウィンドウで開けば、その間でコピー・移動できます。" },
+          "name" : "スマホから自宅のNASのファイルを見たり、コピーしたりできますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : { "@type" : "Answer", "text" : "ホーム画面の「解析」で、大きなファイル・重複したファイル・最近増えたファイル・不要ファイルを一覧にできます。結果はしばらく保存されるので、アプリを閉じても消えません。" },
+          "name" : "スマホの容量を何が使っているか調べられますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : { "@type" : "Answer", "text" : "Androidの制限で、Android/dataなど一部のフォルダはどのアプリからも読めません。NukoFilesではそうしたフォルダで「システムのファイルアプリで開く」ボタンを表示し、ワンタップで開けるようにしています。" },
+          "name" : "Android/dataフォルダは開けますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : { "@type" : "Answer", "text" : "機能はすべて無料版で使えます。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。" },
+          "name" : "無料で使えますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : { "@type" : "Answer", "text" : "ありません。ファイルはスマホの中と、あなたが登録したNAS・サーバーとの間でだけやり取りされ、開発者に送られることはありません。" },
+          "name" : "ファイルが外部に送られることはありますか？"
+        }
+      ],
+      "url" : "https://nukoapps.fyi/files/"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header>

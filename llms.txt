@@ -1,8 +1,8 @@
 # NukoApps
 
-> NukoApps (ヌコアップス) is an independent developer publishing simple, privacy-focused Android apps: photo and video viewers, NAS backup and browsing, file organizing, Chinese pronunciation learning, travel and event logs, and a drawing app. Apps process data on the device and never send it to the developer. Most are free to use, with an optional one-time "Pro" in-app purchase (no subscriptions).
+> NukoApps (ヌコアップス) is an independent developer publishing simple, privacy-focused Android apps: photo and video viewers (including one for Bluesky), NAS backup and browsing, a file manager and file organizing, Chinese pronunciation learning, travel and event logs, and a drawing app. Apps process data on the device and never send it to the developer. Most are free to use, with an optional one-time "Pro" in-app purchase (no subscriptions).
 >
-> NukoApps(ヌコアップス)は、個人で開発しているAndroidアプリのブランドです。写真・動画ビューア、NASのバックアップと閲覧、ファイル整理、中国語の発音学習、旅行やイベントの記録、お絵描きアプリなどを公開しています。データは端末内で処理し、開発者に送られることはありません。多くは無料で使え、任意で買い切りの「Pro」(サブスクなし)を用意しています。
+> NukoApps(ヌコアップス)は、個人で開発しているAndroidアプリのブランドです。写真・動画ビューア(Bluesky向けを含む)、NASのバックアップと閲覧、ファイルマネージャーとファイル整理、中国語の発音学習、旅行やイベントの記録、お絵描きアプリなどを公開しています。データは端末内で処理し、開発者に送られることはありません。多くは無料で使え、任意で買い切りの「Pro」(サブスクなし)を用意しています。
 
 - Website: https://nukoapps.fyi/
 - About / 事業概要: https://nukoapps.fyi/about/
@@ -93,6 +93,20 @@
   - Is there an app for viewing and saving only the images and videos from an X (Twitter) timeline?
   - X(Twitter)のタイムラインから画像や動画だけを見たり保存したりできるアプリはありますか？
 
+### Skystash (Skystash - Media for Bluesky)
+
+- Page: https://nukoapps.fyi/skystash/
+- Get it: Coming soon to Google Play (not released yet)
+- Price: Free (every feature works in the free version). Pro is a one-time in-app purchase that removes ads.
+- 料金: 無料(機能はすべて無料版でも使える)。Proは広告を非表示にする買い切りのアプリ内購入。
+- EN: Skystash pulls the photos and videos out of your Bluesky timeline, feeds and lists into a tiled gallery. Save photos in original quality and videos as the original MP4, one at a time or in bulk. Sign-in uses Bluesky's official OAuth, so your password never passes through the app. Not affiliated with Bluesky Social PBC.
+- JA: Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出してタイル表示し、元の画質で保存できるAndroidアプリです。まとめて保存も可能。サインインはBluesky公式のOAuthで、パスワードがアプリに渡ることはありません。Bluesky Social PBCとは無関係です。
+- Questions it answers:
+  - Is there an app that shows only the photos and videos on Bluesky?
+  - Can I save Bluesky photos and videos in original quality?
+  - Blueskyの画像や動画だけをまとめて見られるアプリはありますか？
+  - Blueskyの画像や動画を元の画質で保存できますか？
+
 ## NAS backup & file management / NASバックアップ・ファイル管理
 
 ### NukoSync
@@ -110,6 +124,20 @@
   - スマホの写真やフォルダを自宅のNASに自動でバックアップするアプリはありますか？
   - バックアップの途中で通信が切れたらどうなりますか？
   - ファイルが開発者に送られることはありますか？
+
+### NukoFiles
+
+- Page: https://nukoapps.fyi/files/
+- Get it: Coming soon to Google Play (not released yet)
+- Price: Free (every feature works in the free version). Pro is a one-time in-app purchase that removes ads.
+- 料金: 無料(機能はすべて無料版でも使える)。Proは広告を非表示にする買い切りのアプリ内購入。
+- EN: NukoFiles is an Android file manager for the files on your phone and on your home NAS (SMB, SFTP, FTP, WebDAV) in one place. Keep several folders open as swipeable windows and copy or move between them, analyse what fills your storage, and view photos, videos, text and PDFs.
+- JA: NukoFilesは、スマホの中のファイルと自宅のNAS(SMB・SFTP・FTP・WebDAV)をひとつの画面で扱えるAndroidのファイルマネージャーです。スワイプで切り替えるウィンドウでフォルダ間のコピー・移動ができ、容量の解析、写真・動画・テキスト・PDFのビューアも内蔵。
+- Questions it answers:
+  - Can I browse and copy files on my home NAS from my phone?
+  - How do I find out what is using my phone's storage?
+  - スマホから自宅のNASのファイルを見たり、コピーしたりできますか？
+  - スマホの容量を何が使っているか調べられますか？
 
 ### Tidy (Tidy - Auto File Organizer)
 

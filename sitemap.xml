@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nukoapps.fyi/</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://nukoapps.fyi/about/</loc>
@@ -143,5 +143,25 @@
   <url>
     <loc>https://nukoapps.fyi/estate/estate-privacy</loc>
     <lastmod>2026-11-03</lastmod>
+  </url>
+  <url>
+    <loc>https://nukoapps.fyi/files/</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://nukoapps.fyi/files/files-privacy</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://nukoapps.fyi/skystash/</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://nukoapps.fyi/skystash/skystash-privacy</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://nukoapps.fyi/skystash/child-safety</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>

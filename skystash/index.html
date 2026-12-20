@@ -4,28 +4,483 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://nukoapps.fyi/skystash/">
-<title data-ja="Skystash — メディア特化のBlueskyクライアント" data-en="Skystash — A media-first client for Bluesky">Skystash — メディア特化のBlueskyクライアント</title>
-<meta name="description" data-ja="Skystashは、Blueskyのタイムラインやフィードから画像と動画だけをグリッドで眺めて保存できるAndroidアプリです。" data-en="Skystash is an Android app that shows only the photos and videos from your Bluesky timeline and feeds in a grid, and lets you save them." content="Skystashは、Blueskyのタイムラインやフィードから画像と動画だけをグリッドで眺めて保存できるAndroidアプリです。">
+<title data-ja="Skystash — Bluesky の画像・動画ビューア" data-en="Skystash — Photos &amp; Videos for Bluesky">Skystash — Bluesky の画像・動画ビューア</title>
+<meta name="description" data-ja="Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出して、タイル表示で眺めて保存できるAndroidアプリです。画像は元の画質、動画は元のMP4で保存。サインインはBluesky公式のOAuthで、パスワードがアプリに渡ることはありません。" data-en="Skystash is an Android app that pulls the photos and videos out of your Bluesky timeline, feeds and lists into a tiled gallery. Save photos in original quality and videos as the original MP4. Sign-in uses Bluesky's official OAuth, so your password never passes through the app." content="Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出して、タイル表示で眺めて保存できるAndroidアプリです。画像は元の画質、動画は元のMP4で保存。サインインはBluesky公式のOAuthで、パスワードがアプリに渡ることはありません。">
+<link rel="icon" href="assets/icon.png">
 <script src="../assets/i18n.js" defer></script>
 <style>
-  body { margin: 0; font-family: "Hiragino Sans", "Segoe UI", Helvetica, Arial, sans-serif; background: #F4F8FC; color: #1B2430; line-height: 1.7; }
-  header { padding: 16px 24px; background: #0F2A40; color: white; }
-  header a { color: white; text-decoration: none; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; }
-  h1 { margin: 0 0 8px; color: #1E7FC0; }
-  .note { font-size: 0.9em; color: #556270; }
-  footer { text-align: center; padding: 24px; font-size: 0.85em; color: #556270; }
+  :root {
+    --deep: #2E2650;
+    --deep-2: #493B70;
+    --teal: #1E7FC0;
+    --teal-soft: #DDEEFA;
+    --amber: #F2B84B;
+    --cream: #F4F8FC;
+    --ink: #222222;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  a { color: var(--deep-2); }
+  img { max-width: 100%; display: block; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--deep);
+    color: white;
+  }
+  header .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 20px; }
+  header .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  header nav { display: flex; align-items: center; gap: 18px; }
+  header nav a { color: white; text-decoration: none; font-size: 14px; opacity: 0.85; }
+  header nav a:hover { opacity: 1; text-decoration: underline; }
+
+  .lang-toggle { display: flex; gap: 6px; }
+  .lang-toggle button {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-toggle button.active { background: white; color: var(--deep); font-weight: bold; border-color: white; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--deep) 0%, var(--deep) 35%, var(--deep-2) 80%, var(--teal) 130%);
+    color: white;
+    padding: 64px 24px 80px;
+  }
+  .hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1 { font-size: 44px; margin: 0 0 8px; }
+  .hero .tagline { font-size: 20px; color: var(--teal-soft); margin: 0 0 20px; }
+  .hero p.desc { font-size: 16px; opacity: 0.9; max-width: 46ch; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .badge {
+    background: rgba(220,230,255,0.14);
+    border: 1px solid rgba(220,230,255,0.45);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 28px;
+    background: var(--teal-soft);
+    color: var(--deep);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 14px 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .cta[aria-disabled="true"] { cursor: default; opacity: 0.85; }
+  .hero-art { display: flex; justify-content: center; }
+  .hero-art img {
+    max-height: 540px;
+    width: auto;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  section { padding: 72px 24px; }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+  h2 { font-size: 30px; text-align: center; margin: 0 0 12px; color: var(--deep); }
+  .section-sub { text-align: center; color: #555; margin: 0 0 40px; }
+
+  .screens {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    justify-content: center;
+    scroll-snap-type: x mandatory;
+  }
+  .screens img {
+    scroll-snap-align: start;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    height: 440px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .feature-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--teal);
+  }
+  .feature-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--deep); }
+  .feature-card p { margin: 0; font-size: 14px; color: #555; }
+
+  .feature-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px;
+    margin-top: 48px;
+    justify-items: center;
+  }
+  .feature-shots img {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .example {
+    background: white;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .example b { display: block; color: var(--deep); font-size: 17px; margin-bottom: 6px; }
+  .example code { background: #EEF2FB; padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+  .example span { font-size: 14px; color: #555; }
+
+  .pro-list { max-width: 640px; margin: 0 auto; padding-left: 22px; color: #444; }
+  .pro-list li { margin: 4px 0; }
+
+  .privacy-section { text-align: center; background: var(--cream); }
+  .privacy-note {
+    max-width: 640px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    font-size: 14px;
+    color: #444;
+    text-align: left;
+  }
+  .privacy-note + .privacy-note { margin-top: 16px; }
+
+  .cta-section { text-align: center; background: var(--cream); }
+  .cta-section .cta { background: var(--deep-2); color: white; }
+
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.7);
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer a { color: white; }
+
+  @media (max-width: 720px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    header { flex-wrap: wrap; gap: 10px; }
+    .screens { justify-content: flex-start; }
+    .screens img { height: 380px; }
+  }
+  .feature-card { border-top-color: var(--teal); }
+  .feature-card.amber { border-top-color: var(--amber); }
 </style>
+<style>
+  .faq-list { max-width: 760px; margin: 24px auto 0; text-align: left; }
+  .faq-item { border-bottom: 1px solid rgba(127,127,127,.3); }
+  .faq-item summary { cursor: pointer; font-weight: 700; padding: 16px 32px 16px 0; list-style: none; position: relative; line-height: 1.6; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; position: absolute; right: 6px; top: 13px; font-size: 22px; font-weight: 400; opacity: .6; }
+  .faq-item[open] summary::after { content: "\2212"; }
+  .faq-item p { margin: 0 0 18px; line-height: 1.8; opacity: .85; }
+</style>
+<script type="application/ld+json">
+{
+  "@context" : "https://schema.org",
+  "@graph" : [
+    {
+      "@id" : "https://nukoapps.fyi/skystash/#app",
+      "@type" : "SoftwareApplication",
+      "alternateName" : "Skystash - Media for Bluesky",
+      "applicationCategory" : "SocialNetworkingApplication",
+      "description" : "Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出して、タイル表示で眺めて保存できるAndroidアプリです。画像は元の画質、動画は元のMP4で保存できます。Google Playで近日公開。",
+      "image" : "https://nukoapps.fyi/skystash/assets/icon.png",
+      "isAccessibleForFree" : true,
+      "name" : "Skystash",
+      "offers" : {
+        "@type" : "Offer",
+        "description" : "無料(機能はすべて無料版でも使える)。Proは広告を非表示にする買い切りのアプリ内購入。",
+        "price" : "0",
+        "priceCurrency" : "USD"
+      },
+      "operatingSystem" : "Android",
+      "publisher" : {
+        "@id" : "https://nukoapps.fyi/#org",
+        "@type" : "Organization",
+        "name" : "NukoApps",
+        "url" : "https://nukoapps.fyi/"
+      },
+      "url" : "https://nukoapps.fyi/skystash/"
+    },
+    {
+      "@id" : "https://nukoapps.fyi/skystash/#faq",
+      "@type" : "FAQPage",
+      "mainEntity" : [
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出してタイル表示するAndroidアプリです。画像だけ・動画だけの絞り込み、リポストの表示切り替え、重複の除去ができ、列の数も変えられます。"
+          },
+          "name" : "Blueskyの画像や動画だけをまとめて見られるアプリはありますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "できます。画像は元の画質、動画は投稿者がアップロードした元のMP4で保存します。複数枚の投稿をまとめて保存したり、選んだものを一括で保存したりもできます。保存先は端末の Pictures/Skystash と Movies/Skystash です。"
+          },
+          "name" : "Blueskyの画像や動画を元の画質で保存できますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "サインインはBluesky公式のOAuthで行います。パスワードはご自身のサーバー(bsky.socialなど)のページで入力するため、Skystashにパスワードが渡ることはありません。"
+          },
+          "name" : "サインインでパスワードを入力しても大丈夫ですか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "Discoverはサインインしなくても見られます。フォロー中のタイムライン、保存したフィード、リスト、いいね・リポストを使うにはサインインが必要です。"
+          },
+          "name" : "サインインしなくても使えますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "機能はすべて無料版で使えます(保存・一括保存・いいね・リポストを含む)。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。"
+          },
+          "name" : "無料で使えますか？"
+        },
+        {
+          "@type" : "Question",
+          "acceptedAnswer" : {
+            "@type" : "Answer",
+            "text" : "いいえ。Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。"
+          },
+          "name" : "Blueskyの公式アプリですか？"
+        }
+      ],
+      "url" : "https://nukoapps.fyi/skystash/"
+    }
+  ]
+}
+</script>
 </head>
 <body>
-<header><a href="../">NukoApps</a></header>
-<main>
-  <h1>Skystash</h1>
-  <p data-ja="Blueskyのタイムライン・フィード・リストから、画像と動画だけをグリッドで眺めて保存できるAndroidアプリです。" data-en="An Android app that shows only the photos and videos from your Bluesky timeline, feeds and lists in a grid, and lets you save them.">Blueskyのタイムライン・フィード・リストから、画像と動画だけをグリッドで眺めて保存できるAndroidアプリです。</p>
-  <p data-ja="サインインはBluesky公式のOAuthで行い、パスワードはご自身のサーバーのページでのみ入力します。" data-en="Sign-in uses Bluesky's official OAuth: your password is entered only on your own server's page.">サインインはBluesky公式のOAuthで行い、パスワードはご自身のサーバーのページでのみ入力します。</p>
-  <p class="note" data-ja="Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。" data-en="Skystash is made by an independent developer and is not affiliated with or endorsed by Bluesky Social PBC.">Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。</p>
-  <p><a href="skystash-privacy.html" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a> · <a href="child-safety" data-ja="子どもの安全基準" data-en="Child Safety Standards">子どもの安全基準</a> · <a href="mailto:contact@nukoapps.fyi">contact@nukoapps.fyi</a></p>
-</main>
-<footer>© NukoApps</footer>
+<header>
+  <div class="brand">
+    <img src="assets/icon.png" alt="Skystash icon">
+    Skystash
+  </div>
+  <nav>
+    <a href="../">NukoApps</a>
+    <a href="skystash-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a>
+    <div class="lang-toggle">
+      <button type="button" data-lang-btn="ja">日本語</button>
+      <button type="button" data-lang-btn="en">EN</button>
+    </div>
+  </nav>
+</header>
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Skystash</h1>
+      <p class="tagline" data-ja="Blueskyの画像と動画だけを、タイル表示で" data-en="Only the photos and videos from Bluesky, in one grid">Blueskyの画像と動画だけを、タイル表示で</p>
+      <p class="desc" data-ja="フォロー中のタイムラインも、お気に入りのフィードやリストも、画像と動画だけを取り出してずらっと並べます。気に入ったものは元の画質のまま、ワンタップで保存。いくつか選んでまとめて保存もできます。" data-en="From your Following timeline to your favorite feeds and lists, Skystash pulls out just the photos and videos and lays them out side by side. Save the ones you like in original quality with one tap, or pick several and save them all at once.">
+        フォロー中のタイムラインも、お気に入りのフィードやリストも、画像と動画だけを取り出してずらっと並べます。気に入ったものは元の画質のまま、ワンタップで保存。いくつか選んでまとめて保存もできます。
+      </p>
+      <div class="badges">
+        <span class="badge" data-ja="画像・動画だけのタイル表示" data-en="Photos and videos only">画像・動画だけのタイル表示</span>
+        <span class="badge" data-ja="元の画質で保存" data-en="Save in original quality">元の画質で保存</span>
+        <span class="badge" data-ja="公式OAuthでサインイン" data-en="Official OAuth sign-in">公式OAuthでサインイン</span>
+        <span class="badge" data-ja="機能はすべて無料" data-en="Every feature free">機能はすべて無料</span>
+      </div>
+      <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+    </div>
+    <div class="hero-art">
+      <img src="assets/screenshot-grid.jpg"
+           data-ja-src="assets/screenshot-grid.jpg" data-en-src="assets/en/screenshot-grid.jpg"
+           alt="Skystashのタイル表示の画面"
+           data-ja-alt="Skystashのタイル表示の画面"
+           data-en-alt="The Skystash grid screen">
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="section-inner">
+    <h2 data-ja="こんなふうに使えます" data-en="What you can do">こんなふうに使えます</h2>
+    <p class="section-sub" data-ja="タイムラインを流し読みするより、ずっと気持ちよく。" data-en="Much nicer than scrolling past them in a timeline.">タイムラインを流し読みするより、ずっと気持ちよく。</p>
+    <div class="examples">
+      <div class="example">
+        <b data-ja="好きな絵師さんの作品をまとめて" data-en="All of an artist's work in one place">好きな絵師さんの作品をまとめて</b>
+        <span data-ja="投稿者のアイコンから、その人が投稿した画像・動画だけを一覧に。過去の作品もさかのぼって眺められます。" data-en="From a poster's avatar, see only the photos and videos they've posted, and scroll back through their earlier work.">投稿者のアイコンから、その人が投稿した画像・動画だけを一覧に。過去の作品もさかのぼって眺められます。</span>
+      </div>
+      <div class="example">
+        <b data-ja="フィードやリストを画像で" data-en="Feeds and lists, as pictures">フィードやリストを画像で</b>
+        <span data-ja="保存・ピン留めしたフィードや自分のリストをタブで切り替え。画像だけ・動画だけの絞り込みや、リポストの表示切り替えもできます。" data-en="Switch between your saved and pinned feeds and your own lists with tabs. Show only photos or only videos, and turn reposts on or off.">保存・ピン留めしたフィードや自分のリストをタブで切り替え。画像だけ・動画だけの絞り込みや、リポストの表示切り替えもできます。</span>
+      </div>
+      <div class="example">
+        <b data-ja="選んでまとめて保存" data-en="Select and save in one go">選んでまとめて保存</b>
+        <span data-ja="気になったものをいくつも選んで一括ダウンロード。複数枚の投稿は、まとめて全部保存することもできます。" data-en="Pick as many as you like and download them all at once. Posts with several images can be saved in one go, too.">気になったものをいくつも選んで一括ダウンロード。複数枚の投稿は、まとめて全部保存することもできます。</span>
+      </div>
+      <div class="example">
+        <b data-ja="見ながら、いいね・リポスト" data-en="Like and repost as you look">見ながら、いいね・リポスト</b>
+        <span data-ja="大きく表示した画面から、そのままいいねやリポスト。あとで見返したいものはアプリ内のブックマークへ。" data-en="Like or repost right from the full-screen view, and keep the ones you want to revisit in in-app bookmarks.">大きく表示した画面から、そのままいいねやリポスト。あとで見返したいものはアプリ内のブックマークへ。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="主な機能" data-en="Key features">主な機能</h2>
+    <p class="section-sub" data-ja="見る・保存する・反応する、をひとつのアプリで。" data-en="Browse, save and react, all in one app.">見る・保存する・反応する、をひとつのアプリで。</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3 data-ja="画像・動画だけのタイル表示" data-en="A grid of photos and videos">画像・動画だけのタイル表示</h3>
+        <p data-ja="フォロー中、Discover、保存・ピン留めしたフィード、リストをタブで切り替え。列の数も変えられます。" data-en="Following, Discover, your saved and pinned feeds and your lists, each a tab away, with adjustable columns.">フォロー中、Discover、保存・ピン留めしたフィード、リストをタブで切り替え。列の数も変えられます。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="元の画質で保存" data-en="Save the originals">元の画質で保存</h3>
+        <p data-ja="画像は元の画質、動画は投稿者が上げた元のMP4で。保存先は Pictures/Skystash と Movies/Skystash です。" data-en="Photos in original quality, videos as the original MP4 the author uploaded, saved to Pictures/Skystash and Movies/Skystash.">画像は元の画質、動画は投稿者が上げた元のMP4で。保存先は Pictures/Skystash と Movies/Skystash です。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="まとめて保存" data-en="Bulk save">まとめて保存</h3>
+        <p data-ja="複数枚の投稿を一度に保存したり、選んだものを一括でダウンロードしたりできます。" data-en="Save every image in a post at once, or select many and download them in one go.">複数枚の投稿を一度に保存したり、選んだものを一括でダウンロードしたりできます。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="いいね・リポスト・ブックマーク" data-en="Like, repost, bookmark">いいね・リポスト・ブックマーク</h3>
+        <p data-ja="大きく表示した画面からいいねやリポスト(取り消しも可能)。アプリ内のブックマークにも残せます。" data-en="Like or repost (and undo) from the full-screen view, or keep it in in-app bookmarks.">大きく表示した画面からいいねやリポスト(取り消しも可能)。アプリ内のブックマークにも残せます。</p>
+      </div>
+      <div class="feature-card">
+        <h3 data-ja="投稿者ごとのメディア一覧" data-en="One poster's media">投稿者ごとのメディア一覧</h3>
+        <p data-ja="気になった投稿者の画像・動画だけを、ひとつのグリッドで見られます。" data-en="See all the photos and videos one person has shared in a single grid.">気になった投稿者の画像・動画だけを、ひとつのグリッドで見られます。</p>
+      </div>
+      <div class="feature-card amber">
+        <h3 data-ja="安心して使える設計" data-en="Safe by design">安心して使える設計</h3>
+        <p data-ja="ミュート・ブロック・通報に対応。Blueskyの設定に合わせて成人向けコンテンツは既定で非表示、注意ラベル付きの画像はぼかして表示します。" data-en="Mute, block and report. Following your Bluesky settings, adult content is hidden by default and images with warning labels are blurred.">ミュート・ブロック・通報に対応。Blueskyの設定に合わせて成人向けコンテンツは既定で非表示、注意ラベル付きの画像はぼかして表示します。</p>
+      </div>
+    </div>
+    <div class="feature-shots">
+      <img src="assets/feature-1-grid.jpg" loading="lazy" data-ja-src="assets/feature-1-grid.jpg" data-en-src="assets/en/feature-1-grid.jpg"
+           alt="Blueskyの画像・動画だけをタイル表示で一気に見る" data-ja-alt="Blueskyの画像・動画だけをタイル表示で一気に見る" data-en-alt="See only the photos and videos from Bluesky, in one grid">
+      <img src="assets/feature-2-detail.jpg" loading="lazy" data-ja-src="assets/feature-2-detail.jpg" data-en-src="assets/en/feature-2-detail.jpg"
+           alt="大きく表示して、いいね・リポストもその場で" data-ja-alt="大きく表示して、いいね・リポストもその場で" data-en-alt="Open them big, and like or repost right there">
+      <img src="assets/feature-3-sheet.jpg" loading="lazy" data-ja-src="assets/feature-3-sheet.jpg" data-en-src="assets/en/feature-3-sheet.jpg"
+           alt="長押しで保存・ブックマーク、ミュートや通報も" data-ja-alt="長押しで保存・ブックマーク、ミュートや通報も" data-en-alt="Long-press to save or bookmark, mute or report">
+      <img src="assets/feature-4-user.jpg" loading="lazy" data-ja-src="assets/feature-4-user.jpg" data-en-src="assets/en/feature-4-user.jpg"
+           alt="気になる投稿者のメディアをまとめて見る" data-ja-alt="気になる投稿者のメディアをまとめて見る" data-en-alt="Browse everything a poster has shared">
+      <img src="assets/feature-5-select.jpg" loading="lazy" data-ja-src="assets/feature-5-select.jpg" data-en-src="assets/en/feature-5-select.jpg"
+           alt="まとめて選んで一括ダウンロード" data-ja-alt="まとめて選んで一括ダウンロード" data-en-alt="Pick several and download them all at once">
+    </div>
+  </div>
+</section>
+
+<section style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="Pro版(買い切り)" data-en="Pro (one-time purchase)">Pro版(買い切り)</h2>
+    <p class="section-sub" data-ja="機能はすべて無料版でも使えます。広告をなくしたい方にProを用意しています。" data-en="Every feature works in the free version. Pro is there if you'd rather have no ads.">機能はすべて無料版でも使えます。広告をなくしたい方にProを用意しています。</p>
+    <ul class="pro-list">
+      <li data-ja="広告なし" data-en="No ads">広告なし</li>
+      <li data-ja="サブスクではなく買い切り" data-en="One-time purchase, not a subscription">サブスクではなく買い切り</li>
+    </ul>
+  </div>
+</section>
+
+<section class="privacy-section">
+  <div class="section-inner">
+    <h2 data-ja="プライバシーと安全について" data-en="Privacy and safety">プライバシーと安全について</h2>
+    <p class="section-sub" data-ja="パスワードは、あなたのサーバーのページでだけ。" data-en="Your password stays on your own server's page.">パスワードは、あなたのサーバーのページでだけ。</p>
+    <div class="privacy-note" data-ja="サインインはBluesky公式のOAuthで行います。パスワードはご自身のサーバーのページで入力し、Skystashに渡ることはありません。アプリはBlueskyのサーバーと直接やり取りし、開発者のサーバーを経由することはありません。無料版には画面下部に小さな広告(Google AdMob)が表示され、買い切りのProにすると表示されなくなります。" data-en="Sign-in uses Bluesky's official OAuth: you type your password on your own server's page, and it never reaches Skystash. The app talks to Bluesky directly, never through a developer's server. The free version shows a small ad (Google AdMob) at the bottom of the screen; the one-time Pro purchase removes it.">
+      サインインはBluesky公式のOAuthで行います。パスワードはご自身のサーバーのページで入力し、Skystashに渡ることはありません。アプリはBlueskyのサーバーと直接やり取りし、開発者のサーバーを経由することはありません。
+      無料版には画面下部に小さな広告(Google AdMob)が表示され、買い切りのProにすると表示されなくなります。
+    </div>
+    <div class="privacy-note" data-ja="保存した画像・動画は、著作権者の許可なく再配布しないでください。Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。" data-en="Please don't redistribute saved media without the rights holder's permission. Skystash is made by an independent developer and is not affiliated with or endorsed by Bluesky Social PBC.">
+      保存した画像・動画は、著作権者の許可なく再配布しないでください。Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。
+    </div>
+  </div>
+</section>
+
+<section class="faq-section" id="faq">
+  <div class="section-inner">
+    <h2 data-ja="よくある質問" data-en="FAQ">よくある質問</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary data-ja="Blueskyの画像や動画だけをまとめて見られるアプリはありますか？" data-en="Is there an app that shows only the photos and videos on Bluesky?">Blueskyの画像や動画だけをまとめて見られるアプリはありますか？</summary>
+        <p data-ja="Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出してタイル表示するAndroidアプリです。画像だけ・動画だけの絞り込み、リポストの表示切り替え、重複の除去ができ、列の数も変えられます。" data-en="Skystash is an Android app that pulls only the photos and videos out of your Bluesky timeline, feeds and lists into a grid. You can show only photos or only videos, hide reposts, remove duplicates and change the number of columns.">Skystashは、Blueskyのタイムライン・フィード・リストから画像と動画だけを取り出してタイル表示するAndroidアプリです。画像だけ・動画だけの絞り込み、リポストの表示切り替え、重複の除去ができ、列の数も変えられます。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="Blueskyの画像や動画を元の画質で保存できますか？" data-en="Can I save Bluesky photos and videos in original quality?">Blueskyの画像や動画を元の画質で保存できますか？</summary>
+        <p data-ja="できます。画像は元の画質、動画は投稿者がアップロードした元のMP4で保存します。複数枚の投稿をまとめて保存したり、選んだものを一括で保存したりもできます。保存先は端末の Pictures/Skystash と Movies/Skystash です。" data-en="Yes. Photos are saved in original quality and videos as the original MP4 the author uploaded. You can save every image in a post at once, or select many and save them together. Files go to Pictures/Skystash and Movies/Skystash.">できます。画像は元の画質、動画は投稿者がアップロードした元のMP4で保存します。複数枚の投稿をまとめて保存したり、選んだものを一括で保存したりもできます。保存先は端末の Pictures/Skystash と Movies/Skystash です。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="サインインでパスワードを入力しても大丈夫ですか？" data-en="Is it safe to sign in with my password?">サインインでパスワードを入力しても大丈夫ですか？</summary>
+        <p data-ja="サインインはBluesky公式のOAuthで行います。パスワードはご自身のサーバー(bsky.socialなど)のページで入力するため、Skystashにパスワードが渡ることはありません。" data-en="Sign-in uses Bluesky's official OAuth. You type your password on your own server's page (such as bsky.social), so Skystash never receives it.">サインインはBluesky公式のOAuthで行います。パスワードはご自身のサーバー(bsky.socialなど)のページで入力するため、Skystashにパスワードが渡ることはありません。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="サインインしなくても使えますか？" data-en="Can I use it without signing in?">サインインしなくても使えますか？</summary>
+        <p data-ja="Discoverはサインインしなくても見られます。フォロー中のタイムライン、保存したフィード、リスト、いいね・リポストを使うにはサインインが必要です。" data-en="Discover works without signing in. Your Following timeline, saved feeds, lists, likes and reposts need you to sign in.">Discoverはサインインしなくても見られます。フォロー中のタイムライン、保存したフィード、リスト、いいね・リポストを使うにはサインインが必要です。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="無料で使えますか？" data-en="Is it free?">無料で使えますか？</summary>
+        <p data-ja="機能はすべて無料版で使えます(保存・一括保存・いいね・リポストを含む)。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。" data-en="Every feature works in the free version, including saving, bulk saving, likes and reposts. The free version shows a small ad at the bottom of the screen; the one-time Pro purchase removes it.">機能はすべて無料版で使えます(保存・一括保存・いいね・リポストを含む)。無料版には画面下部に小さな広告が表示され、買い切りのProにすると広告が表示されなくなります。</p>
+      </details>
+      <details class="faq-item">
+        <summary data-ja="Blueskyの公式アプリですか？" data-en="Is this an official Bluesky app?">Blueskyの公式アプリですか？</summary>
+        <p data-ja="いいえ。Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。" data-en="No. Skystash is made by an independent developer and is not affiliated with or endorsed by Bluesky Social PBC.">いいえ。Skystashは独立した開発者によるアプリで、Bluesky Social PBCとは提携・承認関係にありません。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" style="background:white;">
+  <div class="section-inner">
+    <h2 data-ja="もうすぐ公開" data-en="Coming soon">もうすぐ公開</h2>
+    <p class="section-sub" data-ja="Blueskyの画像と動画を、もっと気持ちよく。" data-en="Bluesky's photos and videos, made a joy to browse.">Blueskyの画像と動画を、もっと気持ちよく。</p>
+    <a class="cta" aria-disabled="true" data-ja="Google Play で近日公開" data-en="Coming soon to Google Play">Google Play で近日公開</a>
+  </div>
+</section>
+
+<footer>
+  <p>Skystash</p>
+  <p>
+    <a href="skystash-privacy" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a> ·
+    <a href="child-safety" data-ja="子どもの安全基準" data-en="Child Safety Standards">子どもの安全基準</a> ·
+    <a href="mailto:contact@nukoapps.fyi" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a> ·
+    <a href="../">NukoApps</a>
+  </p>
+</footer>
 </body>
 </html>
