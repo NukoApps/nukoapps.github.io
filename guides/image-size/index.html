@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7606096968189802">
+<title>画像の容量を決める3つの要素。画質・サイズ・形式を実測で比べる｜NukoApps</title>
+<meta name="description" content="画像のKB数は画質・縦横サイズ・保存形式で決まります。5枚の画像をJPEGとWebPで保存し直した実測値をもとに、指定容量に収める手順を解説します。">
+<link rel="canonical" href="https://nukoapps.fyi/guides/image-size/">
+<link rel="icon" href="/nukoclip/assets/icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="画像の容量を決める3つの要素。画質・サイズ・形式を実測で比べる">
+<meta property="og:description" content="画像のKB数は画質・縦横サイズ・保存形式で決まります。5枚の画像をJPEGとWebPで保存し直した実測値をもとに、指定容量に収める手順を解説します。">
+<meta property="og:url" content="https://nukoapps.fyi/guides/image-size/">
+<link rel="stylesheet" href="/assets/guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"画像の容量を決める3つの要素。画質・サイズ・形式を実測で比べる","datePublished":"2026-12-22","dateModified":"2026-12-22","inLanguage":"ja","mainEntityOfPage":"https://nukoapps.fyi/guides/image-size/","author":{"@type":"Organization","@id":"https://nukoapps.fyi/#org","name":"NukoApps","url":"https://nukoapps.fyi/about/"},"publisher":{"@id":"https://nukoapps.fyi/#org"}}</script>
+</head>
+<body>
+<header><a class="brand" href="/">NukoApps</a><a href="/">アプリ</a><a href="/guides/">解説記事</a><a href="https://tools.nukoapps.fyi/">Webツール</a><a href="/about/">事業者情報</a></header>
+<main>
+<p class="crumb"><a href="/guides/">解説記事</a> › 画像の容量</p>
+<article>
+<h1>画像の容量を決める3つの要素。画質・サイズ・形式を実測で比べる</h1>
+<p class="date">公開: 2026年12月22日／文: NukoApps（この記事のテーマを扱うアプリの開発者）</p>
+<p>応募フォームの「200KB以内」やメールの添付上限に引っかかったとき、何をどれだけ変えればいいのでしょうか。壁紙の画像4枚とスマートフォンの画面1枚を、条件を変えて保存し直し、容量を測ってみました。</p>
+<div class="tip"><b>先に結論</b><ul><li>最高画質をやめるだけで大きく減ります。画質95から80にすると、今回の5枚では4〜7割小さくなりました。</li><li>同じ画質の設定でも、絵柄しだいで容量は3倍以上違います。「画質いくつなら何KB」という早見表は作れません。</li><li>それでも足りなければ、画質をさらに落とすより縦横サイズを縮めます。</li></ul></div>
+
+<h2>測り方</h2>
+<p>Windows 11に付属する壁紙4枚（元はJPEG）と、Androidアプリの画面のスクリーンショット1枚を使いました。長い辺を1920pxにそろえ、Chromium系ブラウザの標準の保存機能で、画質の値だけを変えて保存しています。1KBは1,000バイトです。</p>
+
+<h2>要素1: 画質</h2>
+<div class="scroll"><table>
+<tr><th>画像（JPEG）</th><th>画質95</th><th>90</th><th>80</th><th>60</th><th>40</th></tr>
+<tr><td>壁紙A</td><td class="n">331 KB</td><td class="n">223 KB</td><td class="n">149 KB</td><td class="n">103 KB</td><td class="n">80 KB</td></tr>
+<tr><td>壁紙B</td><td class="n">359 KB</td><td class="n">247 KB</td><td class="n">160 KB</td><td class="n">103 KB</td><td class="n">78 KB</td></tr>
+<tr><td>壁紙C</td><td class="n">156 KB</td><td class="n">86 KB</td><td class="n">48 KB</td><td class="n">30 KB</td><td class="n">25 KB</td></tr>
+<tr><td>壁紙D</td><td class="n">168 KB</td><td class="n">92 KB</td><td class="n">51 KB</td><td class="n">31 KB</td><td class="n">26 KB</td></tr>
+<tr><td>スマートフォンの画面</td><td class="n">171 KB</td><td class="n">133 KB</td><td class="n">101 KB</td><td class="n">76 KB</td><td class="n">63 KB</td></tr>
+</table></div>
+<p>読み取れることは2つあります。</p>
+<p>1つは、<b>減り方が上のほうに偏っている</b>ことです。壁紙Aでは、95から80で182KB減るのに、80から60では47KB、60から40では22KBしか減りません。見た目の劣化は逆に、下へ行くほど目立ってきます。画質を下げるなら80前後までが割のよい範囲です。</p>
+<p>もう1つは、<b>絵柄の影響の大きさ</b>です。画質80の壁紙Bは、同じ大きさの壁紙Cの3倍以上あります。JPEGは、なめらかな面は小さく、細かい模様は大きくなる方式だからです。芝生や木の葉、人混みの写真が重くなるのはこのためです。</p>
+
+<h2>要素2: 縦横サイズ</h2>
+<p>画質を80に固定し、長い辺だけを変えた結果です。</p>
+<div class="scroll"><table>
+<tr><th>画像（JPEG 画質80）</th><th>1920px</th><th>1280px</th><th>960px</th><th>640px</th></tr>
+<tr><td>壁紙A</td><td class="n">149 KB</td><td class="n">81 KB</td><td class="n">55 KB</td><td class="n">29 KB</td></tr>
+<tr><td>壁紙B</td><td class="n">160 KB</td><td class="n">74 KB</td><td class="n">49 KB</td><td class="n">24 KB</td></tr>
+<tr><td>壁紙C</td><td class="n">48 KB</td><td class="n">27 KB</td><td class="n">18 KB</td><td class="n">11 KB</td></tr>
+<tr><td>壁紙D</td><td class="n">51 KB</td><td class="n">28 KB</td><td class="n">19 KB</td><td class="n">11 KB</td></tr>
+<tr><td>スマートフォンの画面</td><td class="n">101 KB</td><td class="n">60 KB</td><td class="n">41 KB</td><td class="n">22 KB</td></tr>
+</table></div>
+<p>長い辺を半分（960px）にすると面積は4分の1ですが、容量は3〜4割ほど残りました。縮めると細かい模様が狭い範囲に詰まり、1画素あたりの情報が増えるためです。「半分にしたから4分の1」とは見込まないほうが安全です。</p>
+<p>必要な大きさは使い道で決まります。</p>
+<ul>
+<li>画面で見るだけ: 長い辺 1600〜2000px</li>
+<li>ブログの本文中の画像: 1200px前後</li>
+<li>証明写真のような小さい枠: 指定の寸法どおり</li>
+<li>L判（127×89mm）に印刷: 300dpiで約1500×1050px</li>
+</ul>
+
+<h2>要素3: 形式</h2>
+<div class="scroll"><table>
+<tr><th>画像（長辺1920px）</th><th>JPEG 80</th><th>WebP 80</th><th>PNG</th></tr>
+<tr><td>壁紙A</td><td class="n">149 KB</td><td class="n">86 KB</td><td class="n">2,136 KB</td></tr>
+<tr><td>壁紙B</td><td class="n">160 KB</td><td class="n">114 KB</td><td class="n">1,613 KB</td></tr>
+<tr><td>壁紙C</td><td class="n">48 KB</td><td class="n">22 KB</td><td class="n">1,667 KB</td></tr>
+<tr><td>壁紙D</td><td class="n">51 KB</td><td class="n">24 KB</td><td class="n">1,894 KB</td></tr>
+<tr><td>スマートフォンの画面</td><td class="n">101 KB</td><td class="n">51 KB</td><td class="n">308 KB</td></tr>
+</table></div>
+<p>WebPはどの画像でもJPEGより小さくなりました。ただし、JPEGの80とWebPの80は同じ見た目を意味しません。数字の付け方が形式ごとに違うので、この表の差がそのまま「同じ画質での差」ではない点に注意してください。それを割り引いても、容量を抑えたいときに有利な形式です。</p>
+<p>PNGは画質を落とさずに保存する形式で、写真に使うと桁が変わります。一方、画面のスクリーンショットでは差が縮まりました。文字や線のにじみが出ないので、説明用の画面や図はPNGのままにする意味があります。</p>
+<div class="scroll"><table>
+<tr><th>用途</th><th>向いている形式</th></tr>
+<tr><td>応募フォーム、役所への提出、相手の環境が分からないとき</td><td>JPEG</td></tr>
+<tr><td>自分のサイトやブログの写真</td><td>WebP</td></tr>
+<tr><td>文字の多い画面、図、ロゴ、透明な部分がある画像</td><td>PNG（またはWebP）</td></tr>
+</table></div>
+
+<h2>「200KB以内」に収める手順</h2>
+<ol>
+<li>使い道から縦横サイズを決めて縮める。</li>
+<li>画質80で保存し、容量を見る。</li>
+<li>余裕があれば画質を上げ、超えていれば60くらいまで下げる。</li>
+<li>それでも超えるなら、画質は止めて縦横サイズをもう一段縮める。</li>
+</ol>
+<p>この「保存して測って直す」の繰り返しは、機械に任せられます。<a href="https://tools.nukoapps.fyi/image-compress/">画像を指定したKB以下に圧縮するツール</a>は、目標の容量を入れると、収まる最高の画質を自動で探します。たとえば壁紙Aを200KB以下にすると、JPEGでは画質88で199KBになりました。</p>
+<p>Androidでたくさんの写真を処理するなら、同じ考え方で作った<a href="/compress/">Compress</a>があります。</p>
+
+<h2>やりがちな失敗</h2>
+<ul>
+<li><b>圧縮した画像をまた圧縮する。</b>JPEGは保存のたびに劣化します。条件を変えるときは元の画像からやり直してください。</li>
+<li><b>大きく引き伸ばしてから保存する。</b>容量が増えるだけで、細部は戻りません。</li>
+<li><b>メールの上限ぎりぎりを狙う。</b>添付ファイルは送信時に文字の形へ変換され、約1.37倍にふくらみます。上限が10MBなら、合計7MB程度までにしておくと安全です。</li>
+</ul>
+</article>
+</main>
+<footer><p>NukoApps</p><p><a href="/about/">事業者情報</a> · <a href="/privacy">サイトのプライバシーポリシー</a> · <a href="/tokushoho/">特定商取引法に基づく表記</a> · <a href="mailto:contact@nukoapps.fyi">お問い合わせ</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7606096968189802">
+<title>スマートフォンの写真を自宅のNASにバックアップする前に決めること｜NukoApps</title>
+<meta name="description" content="SMB・SFTP・WebDAV・FTPの選び方、片方向コピーと双方向同期の違い、つながらないときの確認順、Android 17のローカルネットワーク権限までまとめました。">
+<link rel="canonical" href="https://nukoapps.fyi/guides/nas-backup/">
+<link rel="icon" href="/nukoclip/assets/icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="スマートフォンの写真を自宅のNASにバックアップする前に決めること">
+<meta property="og:description" content="SMB・SFTP・WebDAV・FTPの選び方、片方向コピーと双方向同期の違い、つながらないときの確認順、Android 17のローカルネットワーク権限までまとめました。">
+<meta property="og:url" content="https://nukoapps.fyi/guides/nas-backup/">
+<link rel="stylesheet" href="/assets/guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"スマートフォンの写真を自宅のNASにバックアップする前に決めること","datePublished":"2026-12-22","dateModified":"2026-12-22","inLanguage":"ja","mainEntityOfPage":"https://nukoapps.fyi/guides/nas-backup/","author":{"@type":"Organization","@id":"https://nukoapps.fyi/#org","name":"NukoApps","url":"https://nukoapps.fyi/about/"},"publisher":{"@id":"https://nukoapps.fyi/#org"}}</script>
+</head>
+<body>
+<header><a class="brand" href="/">NukoApps</a><a href="/">アプリ</a><a href="/guides/">解説記事</a><a href="https://tools.nukoapps.fyi/">Webツール</a><a href="/about/">事業者情報</a></header>
+<main>
+<p class="crumb"><a href="/guides/">解説記事</a> › NASへのバックアップ</p>
+<article>
+<h1>スマートフォンの写真を自宅のNASにバックアップする前に決めること</h1>
+<p class="date">公開: 2026年12月22日／文: NukoApps（この記事のテーマを扱うアプリの開発者）</p>
+<p>NAS（ネットワークにつないだ共有ディスク）があれば、月額料金なしで写真を手元に残せます。ただ、設定を始めると「SMBかSFTPか」「バックアップか同期か」といった選択肢が次々に出てきます。同期アプリを作る中でつまずいた点も交えて、先に決めておくとよいことを順にまとめました。</p>
+<div class="tip"><b>先に結論</b><ul><li>写真を守るのが目的なら、<b>片方向のバックアップ</b>を選びます。双方向同期は便利ですが、削除も同期されます。</li><li>家の中だけで使うなら方式はSMB、LinuxやRaspberry PiならSFTPが素直です。</li><li>NASに入れただけでは控えは1つです。大事なものはもう1か所にも置きます。</li></ul></div>
+
+<h2>1. バックアップか、同期か</h2>
+<div class="scroll"><table>
+<tr><th></th><th>片方向（バックアップ）</th><th>双方向（同期）</th></tr>
+<tr><td>動き</td><td>スマートフォンの新しいファイルをNASへ写す</td><td>両方を同じ状態に保つ</td></tr>
+<tr><td>スマートフォンで消すと</td><td>NASには残る</td><td>NASからも消える</td></tr>
+<tr><td>両方で編集すると</td><td>スマートフォン側の内容が基準</td><td>衝突するので、両方残すなどの決まりが必要</td></tr>
+<tr><td>向いているもの</td><td>写真、動画、録音</td><td>書類、メモ、電子書籍</td></tr>
+</table></div>
+<p>容量を空けるためにスマートフォンの写真を消したい人が双方向同期を選ぶと、NAS側の写真まで消えます。いちばん避けたい事故なので、写真には片方向を選んでください。双方向を使うなら、削除したファイルをごみ箱フォルダーに移す機能があるかを先に確かめます。</p>
+
+<h2>2. 接続方式を選ぶ</h2>
+<div class="scroll"><table>
+<tr><th>方式</th><th>標準のポート</th><th>主な相手</th><th>特徴</th></tr>
+<tr><td>SMB</td><td>445</td><td>家庭用NAS、Windowsの共有フォルダー</td><td>家庭内の標準。パソコンからも同じ場所が見える</td></tr>
+<tr><td>SFTP</td><td>22</td><td>Raspberry Pi、Linuxサーバー</td><td>SSHの仕組みを使い、通信がすべて暗号化される</td></tr>
+<tr><td>WebDAV</td><td>80 / 443</td><td>NASの追加機能、クラウド系ソフト</td><td>HTTPSにすれば暗号化される</td></tr>
+<tr><td>FTP</td><td>21</td><td>古い機器</td><td>そのままではパスワードも暗号化されない。使うならFTPS</td></tr>
+</table></div>
+<p>迷ったらSMBで始めます。NASの管理画面でSMBのバージョンを選べるなら、最低をSMB2にしてください。SMB1は古く、安全性に問題があるため、使わないことが推奨されています。</p>
+<p>なお、SMBやFTPのポートをルーターでインターネットに公開するのはやめましょう。外出先から使いたいときは、VPNで自宅につなぐ方法が安全です。</p>
+
+<h2>3. 「差分だけ」をどう判定しているか</h2>
+<p>毎回すべてを写すと時間がかかるので、多くのアプリは変わったファイルだけを送ります。判定にはファイルの大きさと更新日時を使うのが一般的です。中身を全部読んで照合する方法（ハッシュ値の比較）は確実ですが、NAS側のファイルも読み直すので遅くなります。</p>
+<p>更新日時を使う方式には、知っておくとよい弱点があります。ファイルシステムによって時刻の細かさが違い、たとえばFAT32は2秒単位でしか記録できません。保存先を変えたら全部もう一度コピーされた、というときは、この時刻のずれが原因かもしれません。</p>
+
+<h2>4. 途中で切れたときに備える</h2>
+<p>長い動画を送っている途中で、画面が消える、部屋を移動してWi-Fiが切り替わる、といったことは普通に起きます。確かめたいのは次の2点です。</p>
+<ul>
+<li><b>中途半端なファイルが、本物の名前で残らないか。</b>一時的な名前で書き、最後に正しい名前へ変える方式なら、壊れた動画を完成品と取り違えません。</li>
+<li><b>続きから再開できるか。</b>できないと、大きな動画が毎回最初からになり、いつまでも終わらないことがあります。</li>
+</ul>
+<p>最初の1回は量が多いので、充電しながら、NASに近い場所で実行するのがおすすめです。40MB/秒で送れたとしても、100GBなら40分以上かかります。</p>
+
+<h2>5. つながらないときの確認順</h2>
+<ol>
+<li><b>同じネットワークにいるか。</b>スマートフォンが来客用のWi-Fiにつながっていると、家の中の機器が見えない設定になっていることがあります。</li>
+<li><b>名前ではなくIPアドレスで試す。</b>「mynas」のような名前では見つからなくても、192.168.x.x ならつながることがあります。つながったら、ルーターでNASのIPアドレスを固定しておきます。</li>
+<li><b>共有名を確かめる。</b>SMBでは「サーバー」と「共有フォルダーの名前」が別の項目です。パソコンで見えるパスの、最初がサーバー、次が共有名です。</li>
+<li><b>アプリの権限を確かめる。</b>次の項目をご覧ください。</li>
+</ol>
+<h3>Android 17では「ローカルネットワーク」の許可が要る</h3>
+<p>Android 17では、Android 17向けに作られたアプリが家の中の機器につなぐとき、専用の許可が必要になりました。許可がないと、「許可がありません」ではなく<b>時間切れ（タイムアウト）</b>として失敗することがあります。</p>
+<p>開発中のアプリでも、同じNASにAndroid 16の端末ではつながり、17の端末だけつながらないという形で表れました。NASやWi-Fiの故障に見えるので、OSを更新したあとにつながらなくなったら、アプリの設定画面で権限を先に見てください。</p>
+<h3>Windowsの共有フォルダーにつながらない</h3>
+<p>パスワード保護共有を使う場合は、そのパソコンに登録されたユーザー名とパスワードが必要です。PINや顔認証だけで普段サインインしていると、パスワードを求められて初めて気づくことがあります。共有専用のローカルアカウントを1つ作り、共有フォルダーへの権限だけを与えると、普段のアカウントを使わずに済みます。</p>
+
+<h2>6. NASだけに頼らない</h2>
+<p>バックアップの目安として「3-2-1」という考え方があります。データを3つ持ち、2種類の媒体に分け、1つは別の場所に置く、というものです。</p>
+<p>NASのディスクを2台にして同じ内容を書く機能（RAID1）は、ディスクの故障には強い一方、誤って消したファイルや、落雷・盗難・ランサムウェアからは守ってくれません。家族の写真のように取り返しのつかないものは、年に数回でも外付けディスクへ写し、普段は外して保管しておくと安心です。</p>
+<div class="tip"><b>最後に必ずやること</b><br>バックアップしたファイルを、NASから何枚か開いてみてください。コピーできたことと、開けることは別です。</div>
+<p>ここに書いた片方向と双方向、途中からの再開、一時的な名前での書き込みは、Androidアプリ<a href="/sync/">NukoSync</a>で採用しています。NASに入れた写真をそのまま眺めたい場合は<a href="/gallery/">NukoGallery</a>もあります。</p>
+</article>
+</main>
+<footer><p>NukoApps</p><p><a href="/about/">事業者情報</a> · <a href="/privacy">サイトのプライバシーポリシー</a> · <a href="/tokushoho/">特定商取引法に基づく表記</a> · <a href="mailto:contact@nukoapps.fyi">お問い合わせ</a></p></footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <meta name="google-adsense-account" content="ca-pub-7606096968189802">
 <link rel="canonical" href="https://nukoapps.fyi/">
 <title data-ja="NukoApps" data-en="NukoApps">NukoApps</title>
-<meta name="description" data-ja="シンプルなAndroidアプリ一覧。" data-en="A list of simple Android apps." content="シンプルなAndroidアプリ一覧。">
+<meta name="description" data-ja="写真・ファイル・中国語学習などのAndroidアプリと、ブラウザで使える無料ツール、開発の中で調べた解説記事。" data-en="Android apps for photos, files and Chinese learning, plus free web tools and guides." content="写真・ファイル・中国語学習などのAndroidアプリと、ブラウザで使える無料ツール、開発の中で調べた解説記事。">
 <link rel="icon" href="nukoclip/assets/icon.png">
 <script src="assets/i18n.js" defer></script>
 <style>
@@ -95,6 +95,13 @@
     font-size: 14px;
     margin-top: 36px;
   }
+
+  .reads { background: white; border-radius: 14px; padding: 20px 24px; margin-bottom: 36px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .reads h2, .apps-h { font-size: 20px; color: var(--violet-deep); margin: 0 0 8px; }
+  .apps-h { margin-bottom: 16px; }
+  .reads-lead { font-size: 14px; color: #555; margin: 0 0 8px; }
+  .reads ul { margin: 0 0 8px; padding-left: 20px; }
+  .reads li { margin: 4px 0; }
 
   footer {
     background: var(--violet-deep);
@@ -271,6 +278,21 @@
 </div>
 
 <main>
+  <section class="reads">
+    <h2 data-ja="解説記事とWebツール" data-en="Guides and web tools (Japanese)">解説記事とWebツール</h2>
+    <p class="reads-lead" data-ja="アプリを作る中で調べたこと、測ったことをまとめています。ツールは登録なしでブラウザから使えます。" data-en="Notes and measurements from building these apps, plus free tools that run in your browser. In Japanese.">アプリを作る中で調べたこと、測ったことをまとめています。ツールは登録なしでブラウザから使えます。</p>
+    <ul>
+      <li><a href="guides/photo-exif/" data-ja="写真に残る位置情報（EXIF）の話" data-en="Location data in photos (EXIF)">写真に残る位置情報（EXIF）の話</a></li>
+      <li><a href="guides/image-size/" data-ja="画像の容量を決める3つの要素（実測）" data-en="What decides image file size, measured">画像の容量を決める3つの要素（実測）</a></li>
+      <li><a href="guides/nas-backup/" data-ja="NASにバックアップする前に決めること" data-en="Before you back up your phone to a NAS">NASにバックアップする前に決めること</a></li>
+      <li><a href="guides/audio-sync/" data-ja="動画の音ズレはなぜ起きるのか" data-en="Why video sound goes out of sync">動画の音ズレはなぜ起きるのか</a></li>
+      <li><a href="https://tools.nukoapps.fyi/taiwan-readings/" data-ja="台湾と中国大陸で読みが違う中国語 69語" data-en="69 Chinese words read differently in Taiwan and China">台湾と中国大陸で読みが違う中国語 69語</a></li>
+      <li><a href="https://tools.nukoapps.fyi/" data-ja="Webツール: 注音リーダー、注音変換、画像圧縮、EXIF削除" data-en="Web tools: Zhuyin reader and converter, image compressor, EXIF remover">Webツール: 注音リーダー、注音変換、画像圧縮、EXIF削除</a></li>
+    </ul>
+    <p><a href="guides/" data-ja="すべての記事を見る" data-en="See all guides">すべての記事を見る</a></p>
+  </section>
+
+  <h2 class="apps-h" data-ja="Androidアプリ" data-en="Android apps">Androidアプリ</h2>
   <div class="app-list">
     <a class="app-card" href="nukoclip/">
       <img src="nukoclip/assets/icon.png" alt="NukoClip icon">
@@ -414,6 +436,8 @@
   <p>NukoApps</p>
   <p>
     <a href="about/" data-ja="事業者情報" data-en="About">事業者情報</a> ·
+    <a href="guides/" data-ja="解説記事" data-en="Guides">解説記事</a> ·
+    <a href="privacy" data-ja="プライバシーポリシー" data-en="Privacy">プライバシーポリシー</a> ·
     <a href="tokushoho/" data-ja="特定商取引法に基づく表記" data-en="Legal notice">特定商取引法に基づく表記</a> ·
     <a href="mailto:contact@nukoapps.fyi" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a>
   </p>
