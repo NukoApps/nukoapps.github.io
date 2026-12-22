@@ -128,7 +128,7 @@
 ### NukoFiles
 
 - Page: https://nukoapps.fyi/files/
-- Get it: Coming soon to Google Play (not released yet)
+- Get it: Google Play: https://play.google.com/store/apps/details?id=fyi.nukoapps.files
 - Price: Free (every feature works in the free version). Pro is a one-time in-app purchase that removes ads.
 - 料金: 無料(機能はすべて無料版でも使える)。Proは広告を非表示にする買い切りのアプリ内購入。
 - EN: NukoFiles is an Android file manager for the files on your phone and on your home NAS (SMB, SFTP, FTP, WebDAV) in one place. Keep several folders open as swipeable windows and copy or move between them, analyse what fills your storage, and view photos, videos, text and PDFs.
